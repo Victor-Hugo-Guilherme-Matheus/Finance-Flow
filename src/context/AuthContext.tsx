@@ -24,7 +24,7 @@ import {
   type User as FirebaseUser,
 } from "firebase/auth";
 import { getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { auth } from "../services/firebase";
+import { auth, queueWrite } from "../services/firebase";
 import { profilePhotoDoc, userDoc } from "../services/db";
 import { getInitials } from "../utils/format";
 
@@ -281,7 +281,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ...(data.avatarInitials && { avatarInitials: data.avatarInitials.toUpperCase().slice(0, 3) }),
         ...(data.phone !== undefined && { phone: data.phone }),
       };
-      await updateDoc(userDoc(user.id), { ...changes, updatedAt: serverTimestamp() });
+      await queueWrite(updateDoc(userDoc(user.id), { ...changes, updatedAt: serverTimestamp() }));
       setUser({ ...user, ...changes });
       return { success: true };
     } catch {

@@ -5,6 +5,7 @@ import { LanguageProvider } from "./i18n/LanguageContext.tsx";
 import { ThemeProvider } from "./theme/ThemeContext.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
 import { FinanceProvider } from "./context/FinanceContext.tsx";
+import PwaStatus from "./app/components/PwaStatus.tsx";
 import "./styles/index.css";
 
 createRoot(document.getElementById("root")!).render(
@@ -15,6 +16,7 @@ createRoot(document.getElementById("root")!).render(
           <App />
         </FinanceProvider>
       </AuthProvider>
+      <PwaStatus />
     </LanguageProvider>
   </ThemeProvider>,
 );
