@@ -5,6 +5,7 @@ import { useLanguage } from "../../i18n/LanguageContext";
 import { useFinance } from "../../context/FinanceContext";
 import type { Transaction, TransactionType } from "../../types";
 import { AlertMessage, FormField, CustomSelect } from "./shared/UiHelpers";
+import { MoneyInput } from "./shared/MoneyInput";
 import { todayLocalISO } from "../../utils/format";
 
 const CATEGORIES = ["food", "transport", "shopping", "bills", "entertainment", "health", "income", "savings", "other"];
@@ -144,14 +145,10 @@ export default function TransactionFormModal({
             </FormField>
 
             <FormField label={<span>{t("transactions.form.amount")} <span className="text-red-400">*</span></span>}>
-              <input
-                type="number"
+              <MoneyInput
                 value={amount}
-                onChange={(e) => { setAmount(e.target.value); setErrors((p) => ({ ...p, amount: "" })); }}
+                onChange={(v) => { setAmount(v); setErrors((p) => ({ ...p, amount: "" })); }}
                 className={inputClass("amount")}
-                placeholder="0.00"
-                min="0"
-                step="0.01"
               />
               {errors.amount && <p className="text-red-400 text-xs mt-1">{errors.amount}</p>}
             </FormField>

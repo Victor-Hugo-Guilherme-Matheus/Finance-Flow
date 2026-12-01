@@ -146,7 +146,7 @@ const pt = {
     add: "Nova transação",
     edit: "Editar transação",
     details: "Detalhes da transação",
-    searchPlaceholder: "Buscar por nome, categoria ou descrição...",
+    searchPlaceholder: "Buscar transações",
     filters: "Filtros",
     periodStart: "Data inicial",
     periodEnd: "Data final",
@@ -247,7 +247,6 @@ const pt = {
   },
   profile: {
     title: "Perfil",
-    premiumMember: "Membro Premium",
     statGoals: "Metas",
     statSaved: "Total poupado",
     statProgress: "Progresso médio",
@@ -483,7 +482,7 @@ const en: Widen<typeof pt> = {
     add: "New transaction",
     edit: "Edit transaction",
     details: "Transaction details",
-    searchPlaceholder: "Search by name, category or description...",
+    searchPlaceholder: "Search transactions",
     filters: "Filters",
     periodStart: "Start date",
     periodEnd: "End date",
@@ -584,7 +583,6 @@ const en: Widen<typeof pt> = {
   },
   profile: {
     title: "Profile",
-    premiumMember: "Premium Member",
     statGoals: "Goals",
     statSaved: "Total Saved",
     statProgress: "Avg. Progress",
