@@ -1,4 +1,4 @@
-import { TrendingUp, TrendingDown, Award, Target, AlertTriangle } from "lucide-react";
+import { TrendingUp, TrendingDown, Award, Target, AlertTriangle, ChartLine, ChartPie, ReceiptText } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -117,8 +117,12 @@ export default function HomeDashboard() {
           overline={t("home.welcomeBack")}
           title={user?.fullName ?? ""}
           action={
-            <div className="w-11 h-11 rounded-full ff-avatar flex items-center justify-center font-semibold text-sm">
-              {user?.avatarInitials ?? "?"}
+            <div className="w-11 h-11 rounded-full ff-avatar flex items-center justify-center font-semibold text-sm overflow-hidden">
+              {user?.photoURL ? (
+                <img src={user.photoURL} alt="Foto de perfil" className="w-full h-full object-cover" />
+              ) : (
+                user?.avatarInitials ?? "?"
+              )}
             </div>
           }
         />
@@ -249,7 +253,7 @@ export default function HomeDashboard() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <EmptyState title={t("common.noData")} />
+              <EmptyState title={t("common.noData")} icon={ChartLine} bare />
             )}
           </div>
         </section>
@@ -331,7 +335,7 @@ export default function HomeDashboard() {
               </ul>
             </div>
           ) : (
-            <EmptyState title={t("common.noData")} />
+            <EmptyState title={t("common.noData")} icon={ChartPie} bare />
           )}
         </section>
 
@@ -339,7 +343,7 @@ export default function HomeDashboard() {
         <section>
           <h2 className="ff-heading text-base mb-3">{t("home.recentTransactions")}</h2>
           {recentTransactions.length === 0 ? (
-            <EmptyState title={t("transactions.empty")} description={t("transactions.emptyHint")} />
+            <EmptyState title={t("transactions.empty")} description={t("transactions.emptyHint")} icon={ReceiptText} />
           ) : (
             <div className="ff-group">
               {recentTransactions.map((transaction) => (

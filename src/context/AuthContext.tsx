@@ -107,6 +107,19 @@ async function loadUser(firebaseUser: FirebaseUser): Promise<AuthUser> {
   };
 }
 
+/** Usuário mínimo com os dados da própria conta, para quando o Firestore falhar */
+function fallbackUser(firebaseUser: FirebaseUser): AuthUser {
+  const fullName = firebaseUser.displayName || firebaseUser.email?.split("@")[0] || "";
+  return {
+    id: firebaseUser.uid,
+    fullName,
+    email: firebaseUser.email ?? "",
+    phone: "",
+    avatarInitials: getInitials(fullName) || "?",
+    photoURL: undefined,
+  };
+}
+
 function buildProvider(provider: SocialProvider): FirebaseAuthProvider {
   if (provider === "google") {
     const google = new GoogleAuthProvider();
@@ -151,8 +164,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     getRedirectResult(auth)
       .then(async (result) => {
         if (!result) return;
-        await ensureProfile(result.user);
-        setUser(await loadUser(result.user));
+        try {
+          await ensureProfile(result.user);
+          setUser(await loadUser(result.user));
+        } catch (profileErr) {
+          console.error("Erro ao preparar perfil após redirecionamento:", profileErr);
+          setUser(fallbackUser(result.user));
+        }
       })
       .catch((err) => console.error("Erro no login por redirecionamento:", err));
   }, []);
@@ -163,7 +181,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(firebaseUser ? await loadUser(firebaseUser) : null);
       } catch (err) {
         console.error("Erro ao carregar perfil:", err);
-        setUser(null);
+        // Continua logado com os dados básicos da conta em vez de voltar ao login
+        setUser(firebaseUser ? fallbackUser(firebaseUser) : null);
       } finally {
         setIsLoading(false);
       }
@@ -219,15 +238,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithProvider = async (provider: SocialProvider): Promise<Result> => {
     try {
       const { user: firebaseUser } = await signInWithPopup(auth, buildProvider(provider));
-      await ensureProfile(firebaseUser);
-      setUser(await loadUser(firebaseUser));
+      // A conta já está autenticada aqui: uma falha ao criar/ler o perfil não pode
+      // deixar a pessoa presa na tela de login.
+      try {
+        await ensureProfile(firebaseUser);
+        setUser(await loadUser(firebaseUser));
+      } catch (profileErr) {
+        console.error("Erro ao preparar perfil após login social:", profileErr);
+        setUser(fallbackUser(firebaseUser));
+      }
       return { success: true };
     } catch (err) {
       const code = (err as { code?: string })?.code;
       // navegadores que bloqueiam pop-up (comum no celular): usa redirecionamento
       if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-        await signInWithRedirect(auth, buildProvider(provider));
-        return { success: true };
+        try {
+          await signInWithRedirect(auth, buildProvider(provider));
+          return { success: true };
+        } catch (redirectErr) {
+          return { success: false, error: authErrorKey(redirectErr, "auth.socialFailed") };
+        }
       }
       return { success: false, error: authErrorKey(err, "auth.socialFailed") };
     }
