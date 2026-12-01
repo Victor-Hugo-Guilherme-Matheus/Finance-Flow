@@ -66,13 +66,13 @@ export function exportToPDF(
   const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>${title}</title>
 <style>
-  body { font-family: Arial, sans-serif; padding: 24px; color: #0d3d45; }
-  h1 { color: #079697; }
+  body { font-family: Arial, sans-serif; padding: 24px; color: #0f2224; }
+  h1 { color: #05706f; }
   table { width: 100%; border-collapse: collapse; margin-top: 16px; }
   th, td { border: 1px solid #ddd; padding: 8px; font-size: 12px; }
-  th { background: #079697; color: white; }
+  th { background: #06807f; color: white; }
   .summary { display: flex; gap: 24px; margin: 16px 0; }
-  .summary div { padding: 12px; background: #e6f7fa; border-radius: 8px; }
+  .summary div { padding: 12px; background: #eef3f3; border-radius: 8px; }
 </style></head><body>
   <h1>${title}</h1>
   <p>Gerado em ${formatDate(new Date().toISOString())}</p>

@@ -120,56 +120,36 @@
     }
   }
 
-  /* ---------- Cartão de saldo com paralaxe ---------- */
-  .ff-hero {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    background: var(--ff-gradient-card);
-    color: var(--ff-on-accent);
-    border-radius: 1.75rem;
-    box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.22) inset,
-      0 30px 60px -24px var(--ff-glow-cyan);
-  }
-
-  .ff-hero-art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-  }
-
-  .ff-hero-line {
+  /* ---------- Logo: traços que se desenham na abertura ---------- */
+  .ff-logo-draw path {
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
-    animation: ff-draw 1.2s var(--ff-ease-emphasized) 0.15s both;
+    animation: ff-draw 0.7s var(--ff-ease-emphasized) both;
+  }
+
+  .ff-logo-draw path:nth-child(2) {
+    animation-delay: 0.12s;
+  }
+
+  .ff-logo-draw path:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  .ff-splash-word {
+    animation: ff-appear 0.5s var(--ff-ease-out) 0.45s both;
+  }
+
+  /* ---------- Saldo: o número em destaque sobre o fundo, sem cartão colorido ---------- */
+  .ff-hero {
+    position: relative;
   }
 
   @supports (animation-timeline: scroll()) {
-    .ff-hero-layer,
     .ff-hero-content {
-      animation: ff-parallax linear both;
+      animation: ff-parallax-content linear both;
       animation-timeline: --ff-page;
-      animation-range: 0 260px;
-    }
-
-    .ff-hero-layer[data-depth="1"] {
-      --ff-depth: 10px;
-    }
-
-    .ff-hero-layer[data-depth="2"] {
-      --ff-depth: 22px;
-    }
-
-    .ff-hero-layer[data-depth="3"] {
-      --ff-depth: 36px;
-    }
-
-    .ff-hero-content {
-      --ff-depth: 18px;
-      animation-name: ff-parallax-content;
+      animation-range: 0 220px;
+      --ff-depth: 14px;
     }
   }
 

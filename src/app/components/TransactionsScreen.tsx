@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, SlidersHorizontal, Plus, ReceiptText } from "lucide-react";
+import { Search, SlidersHorizontal, ReceiptText } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useFinance } from "../../context/FinanceContext";
 import type { Transaction, TransactionType } from "../../types";
@@ -102,6 +102,15 @@ export default function TransactionsScreen() {
     filterMaxAmount,
   ].filter(Boolean).length;
 
+  const listTotals = filtered.reduce(
+    (acc, tx) => {
+      if (tx.type === "income") acc.income += tx.amount;
+      else if (tx.type === "expense") acc.expenses += tx.amount;
+      return acc;
+    },
+    { income: 0, expenses: 0 }
+  );
+
   const handleDelete = (id: string) => {
     if (window.confirm(t("transactions.confirmDelete"))) {
       deleteTransaction(id);
@@ -119,66 +128,51 @@ export default function TransactionsScreen() {
 
   return (
     <div className="ff-page">
-      <div className="p-6">
+      <div className="p-6 lg:px-10 lg:pt-10">
         <ScreenHeader
           title={t("nav.transactions")}
           subtitle={t("transactions.subtitle")}
-          action={
-            <motion.button
-              type="button"
-              onClick={() => {
-                setEditingTx(null);
-                setShowForm(true);
-              }}
-              className="w-11 h-11 rounded-full ff-fab flex items-center justify-center"
-              whileTap={{ scale: 0.9 }}
-              aria-label={t("transactions.add")}
-            >
-              <Plus className="w-5 h-5" />
-            </motion.button>
-          }
         />
 
-        {/* Busca */}
-        <div className="relative mb-4">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 ff-text-faint" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("transactions.searchPlaceholder")}
-            className="ff-input pl-12 py-3"
-            aria-label={t("transactions.searchPlaceholder")}
-          />
-        </div>
-
-        {/* Filtros por tipo */}
-        <div className="ff-scroll-x mb-4 py-0.5" role="toolbar" aria-label={t("transactions.filters")}>
+        {/* Busca + botão de filtros avançados */}
+        <div className="flex gap-2 mb-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[1.15rem] h-[1.15rem] ff-text-faint" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t("transactions.searchPlaceholder")}
+              className="ff-input pl-11 pr-3 py-2.5"
+              aria-label={t("transactions.searchPlaceholder")}
+            />
+          </div>
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
             aria-expanded={showFilters}
-            className={`px-3.5 py-2 rounded-full text-sm flex items-center gap-1.5 whitespace-nowrap ${
-              showFilters || activeFilterCount ? "ff-nav-active" : "ff-card-interactive"
-            }`}
+            aria-label={t("transactions.filters")}
+            className="relative w-12 rounded-xl ff-btn-secondary flex items-center justify-center"
+            style={showFilters || activeFilterCount ? { borderColor: "var(--ff-teal)", color: "var(--ff-cyan)" } : undefined}
           >
-            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-            {t("transactions.filters")}
+            <SlidersHorizontal className="w-5 h-5" aria-hidden="true" />
             {activeFilterCount > 0 && (
-              <span className="ff-num text-[0.7rem] min-w-4 h-4 px-1 rounded-full grid place-items-center ff-fab">
+              <span className="ff-num absolute -top-1.5 -right-1.5 text-[0.6875rem] min-w-5 h-5 px-1 rounded-full grid place-items-center ff-fab">
                 {activeFilterCount}
               </span>
             )}
           </button>
+        </div>
+
+        {/* Tipo */}
+        <div className="ff-scroll-x mb-4 py-0.5" role="toolbar" aria-label={t("transactions.filters")}>
           {(["all", "income", "expense", "transfer"] as FilterType[]).map((type) => (
             <button
               key={type}
               type="button"
               onClick={() => setFilterType(type)}
               aria-pressed={filterType === type}
-              className={`px-4 py-2 rounded-full text-sm whitespace-nowrap transition-colors ${
-                filterType === type ? "ff-nav-active" : "ff-card-interactive"
-              }`}
+              className="ff-chip"
             >
               {t(`transactions.type.${type}`)}
             </button>
@@ -267,6 +261,24 @@ export default function TransactionsScreen() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Total do que está na lista (respeita busca e filtros) */}
+        {filtered.length > 0 && (
+          <div className="ff-card px-4 py-3 mb-4 grid grid-cols-2 gap-3">
+            <div>
+              <p className="ff-text-muted text-xs">{t("home.income")}</p>
+              <p className="ff-num font-semibold text-[0.9375rem]" style={{ color: "var(--ff-success)" }}>
+                +{formatCurrency(listTotals.income)}
+              </p>
+            </div>
+            <div>
+              <p className="ff-text-muted text-xs">{t("home.expenses")}</p>
+              <p className="ff-num font-semibold text-[0.9375rem] ff-text">
+                −{formatCurrency(listTotals.expenses)}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Listagem */}
         {filtered.length === 0 ? (

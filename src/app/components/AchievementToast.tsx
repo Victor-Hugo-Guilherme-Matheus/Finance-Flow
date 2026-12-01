@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import type { Achievement } from "../../services/achievementService";
+import { getAchievementIcon } from "../../utils/categoryIcons";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 interface AchievementToastProps {
   achievement: Achievement | null;
@@ -8,6 +10,8 @@ interface AchievementToastProps {
 }
 
 export default function AchievementToast({ achievement, onClose }: AchievementToastProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (achievement) {
       const timer = setTimeout(onClose, 4000);
@@ -15,35 +19,31 @@ export default function AchievementToast({ achievement, onClose }: AchievementTo
     }
   }, [achievement, onClose]);
 
+  const Icon = achievement ? getAchievementIcon(achievement.id) : null;
+
   return (
     <AnimatePresence>
-      {achievement && (
+      {achievement && Icon && (
         <motion.div
-          className="fixed bottom-24 z-50 px-4"
+          className="fixed bottom-24 lg:bottom-8 z-50 px-4"
           style={{ left: 0, right: 0, maxWidth: "448px", margin: "0 auto" }}
-          initial={{ opacity: 0, y: 60 }}
+          initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 60 }}
-          transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          exit={{ opacity: 0, y: 40 }}
+          transition={{ type: "spring", stiffness: 320, damping: 28 }}
           onClick={onClose}
+          role="status"
         >
           <div
-            className="p-4 rounded-2xl flex items-center gap-3"
-            style={{
-              background: "linear-gradient(to right, color-mix(in srgb, var(--ff-blue) 30%, var(--ff-surface)), color-mix(in srgb, var(--ff-cyan) 30%, var(--ff-surface)))",
-              border: "1px solid color-mix(in srgb, var(--ff-cyan) 40%, transparent)",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.4)",
-            }}
+            className="ff-card p-3.5 flex items-center gap-3"
+            style={{ boxShadow: "var(--ff-shadow-float)" }}
           >
-            <div
-              className="w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0"
-              style={{ backgroundColor: "color-mix(in srgb, var(--ff-cyan) 20%, transparent)" }}
-            >
-              {achievement.icon}
-            </div>
+            <span className="ff-cat-icon" style={{ ["--ff-cat" as string]: "var(--ff-warning)" }}>
+              <Icon className="w-5 h-5" />
+            </span>
             <div className="flex-1 min-w-0">
-              <p className="ff-heading font-semibold text-sm">🎉 Conquista desbloqueada!</p>
-              <p className="ff-text text-sm font-medium truncate">{achievement.title}</p>
+              <p className="ff-text-muted text-xs">{t("goals.achievementTitle")}</p>
+              <p className="ff-text text-sm font-semibold truncate">{achievement.title}</p>
               <p className="ff-text-muted text-xs truncate">{achievement.description}</p>
             </div>
           </div>

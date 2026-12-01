@@ -1,6 +1,20 @@
 import {
   ArrowLeftRight,
   Car,
+  ChartLine,
+  GraduationCap,
+  Laptop,
+  PiggyBank,
+  Plane,
+  Target,
+  Sprout,
+  Mountain,
+  Milestone,
+  Trophy,
+  Zap,
+  Flame,
+  Gem,
+  Medal,
   Clapperboard,
   HeartPulse,
   Landmark,
@@ -49,4 +63,33 @@ export function getAmountSign(type: TransactionType): string {
   if (type === "income") return "+";
   if (type === "transfer") return "";
   return "−";
+}
+
+/** Ícone de cada tipo de meta (substitui os emojis gravados em goal.icon) */
+const GOAL_ICON: Record<string, LucideIcon> = {
+  savings: PiggyBank,
+  travel: Plane,
+  technology: Laptop,
+  investment: ChartLine,
+  education: GraduationCap,
+  other: Target,
+};
+
+export function getGoalIcon(category: string): LucideIcon {
+  return GOAL_ICON[category] ?? Target;
+}
+
+/** Ícone de cada conquista (substitui os emojis de achievementService) */
+const ACHIEVEMENT_ICON: Record<string, LucideIcon> = {
+  first_goal: Sprout,
+  ambitious: Mountain,
+  halfway: Milestone,
+  first_complete: Trophy,
+  early: Zap,
+  dedicated: Flame,
+  master: Gem,
+};
+
+export function getAchievementIcon(id: string): LucideIcon {
+  return ACHIEVEMENT_ICON[id] ?? Medal;
 }

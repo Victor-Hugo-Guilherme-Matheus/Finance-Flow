@@ -56,20 +56,18 @@ export default function GoalFormModal({ goal, onClose }: GoalFormModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:px-6">
       <motion.div
-        className="absolute inset-0 backdrop-blur-sm"
+        className="absolute inset-0"
         style={{ backgroundColor: "var(--ff-overlay)" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         onClick={onClose}
       />
       <motion.div
-        className="relative w-full max-w-md rounded-t-3xl overflow-hidden"
-        style={{
-          background: "var(--ff-gradient-page)",
-          borderTop: "1px solid var(--ff-border)",
-        }}
+        className="ff-sheet relative w-full max-w-md"
+        role="dialog"
+        aria-modal="true"
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
@@ -79,8 +77,8 @@ export default function GoalFormModal({ goal, onClose }: GoalFormModalProps) {
             <h2 className="ff-heading text-xl">
               {isEditing ? t("goals.edit") : t("goals.create")}
             </h2>
-            <button type="button" onClick={onClose} className="w-10 h-10 rounded-full ff-card-interactive flex items-center justify-center">
-              <X className="w-5 h-5" />
+            <button type="button" onClick={onClose} className="w-9 h-9 rounded-full ff-btn-secondary flex items-center justify-center" aria-label={t("common.close")}>
+              <X className="w-4 h-4" />
             </button>
           </div>
 
@@ -130,7 +128,7 @@ export default function GoalFormModal({ goal, onClose }: GoalFormModalProps) {
             <motion.button
               type="button"
               onClick={handleSave}
-              className="w-full ff-btn-primary py-4"
+              className="w-full ff-btn-primary py-3.5"
               whileTap={{ scale: 0.98 }}
             >
               {t("common.save")}

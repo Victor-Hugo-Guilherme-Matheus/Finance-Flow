@@ -16,6 +16,7 @@ import {
   ArrowLeftRight,
   Camera,
   Trash2,
+  ArrowLeft,
 } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useTheme } from "../../theme/ThemeContext";
@@ -25,20 +26,51 @@ import type { Locale } from "../../i18n/translations";
 import { formatCurrencyCompact } from "../../utils/format";
 import ProfileSubScreens, { type ProfileSubView } from "./ProfileSubScreens";
 import CurrencyConverter from "./CurrencyConverter";
+import { Logo } from "./shared/Logo";
 
 interface ProfileScreenProps {
   onLogout: () => void;
 }
 
-const menuItems = [
-  { id: "personal", icon: User, labelKey: "profile.personalInfo", color: "#079697" },
-  { id: "notifications", icon: Bell, labelKey: "profile.notifications", color: "#5b6bf5" },
-  { id: "security", icon: Lock, labelKey: "profile.security", color: "#ff6b9d" },
-  { id: "payment", icon: CreditCard, labelKey: "profile.paymentMethods", color: "#ffd93d" },
-  { id: "converter", icon: ArrowLeftRight, labelKey: "profile.currencyConverter", color: "#00d4aa" },
-  { id: "export", icon: FileText, labelKey: "profile.exportReport", color: "#079697" },
-  { id: "help", icon: HelpCircle, labelKey: "profile.help", color: "#5b6bf5" },
-] as const;
+type MenuId = Exclude<ProfileSubView, null> | "converter";
+
+/** Itens do perfil agrupados por assunto, como nas configurações do sistema */
+const sections: { titleKey: string; items: { id: MenuId; icon: typeof User; labelKey: string }[] }[] = [
+  {
+    titleKey: "profile.sectionAccount",
+    items: [
+      { id: "personal", icon: User, labelKey: "profile.personalInfo" },
+      { id: "security", icon: Lock, labelKey: "profile.security" },
+      { id: "payment", icon: CreditCard, labelKey: "profile.paymentMethods" },
+    ],
+  },
+  {
+    titleKey: "profile.sectionTools",
+    items: [
+      { id: "converter", icon: ArrowLeftRight, labelKey: "profile.currencyConverter" },
+      { id: "export", icon: FileText, labelKey: "profile.exportReport" },
+    ],
+  },
+  {
+    titleKey: "profile.sectionSupport",
+    items: [
+      { id: "notifications", icon: Bell, labelKey: "profile.notifications" },
+      { id: "help", icon: HelpCircle, labelKey: "profile.help" },
+    ],
+  },
+];
+
+function RowIcon({ icon: Icon }: { icon: typeof User }) {
+  return (
+    <span className="ff-cat-icon w-9 h-9 rounded-xl" style={{ ["--ff-cat" as string]: "var(--ff-text-muted)" }}>
+      <Icon className="w-[1.1rem] h-[1.1rem]" />
+    </span>
+  );
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h2 className="ff-text-muted text-xs font-medium px-1 mb-2">{children}</h2>;
+}
 
 function LanguageToggle() {
   const { locale, setLocale, t } = useLanguage();
@@ -48,29 +80,17 @@ function LanguageToggle() {
   ];
 
   return (
-    <div className="ff-card-lg p-4 flex items-center gap-4">
-      <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ff-icon-chip">
-        <Languages className="w-5 h-5" />
-      </div>
-      <span className="flex-1 text-left ff-text text-sm">{t("profile.language")}</span>
-      <div
-        className="flex gap-1 p-1 rounded-full"
-        style={{
-          backgroundColor: "var(--ff-accent-highlight)",
-          border: "1px solid var(--ff-border)",
-        }}
-      >
+    <div className="ff-row">
+      <RowIcon icon={Languages} />
+      <span className="flex-1 ff-text">{t("profile.language")}</span>
+      <div className="ff-segmented" style={{ padding: "0.1875rem" }}>
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
             onClick={() => setLocale(option.value)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-              locale === option.value ? "text-white" : "ff-text-muted"
-            }`}
-            style={
-              locale === option.value ? { backgroundColor: "var(--ff-cyan)" } : undefined
-            }
+            aria-pressed={locale === option.value}
+            style={{ minHeight: "1.875rem", padding: "0.125rem 0.75rem", fontSize: "0.75rem" }}
           >
             {option.label}
           </button>
@@ -85,31 +105,21 @@ function DarkModeToggle() {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <motion.button
-      type="button"
-      onClick={toggleTheme}
-      className="w-full ff-card-interactive p-4 flex items-center gap-4"
-      whileTap={{ scale: 0.98 }}
-    >
-      <div
-        className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
-        style={{ backgroundColor: "color-mix(in srgb, var(--ff-success) 20%, transparent)" }}
-      >
-        <Moon className="w-5 h-5" style={{ color: "var(--ff-success)" }} />
-      </div>
-      <span className="flex-1 text-left ff-text">{t("profile.darkMode")}</span>
-      <div
-        className={`w-12 h-6 rounded-full p-1 transition-colors ${
+    <button type="button" onClick={toggleTheme} className="ff-row" role="switch" aria-checked={isDark}>
+      <RowIcon icon={Moon} />
+      <span className="flex-1 ff-text">{t("profile.darkMode")}</span>
+      <span
+        className={`w-11 h-6 rounded-full p-0.5 transition-colors ${
           isDark ? "ff-toggle-track-on" : "ff-toggle-track-off"
         }`}
       >
-        <motion.div
-          className="w-4 h-4 rounded-full bg-white"
-          animate={{ x: isDark ? 24 : 0 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        <motion.span
+          className="block w-5 h-5 rounded-full bg-white shadow"
+          animate={{ x: isDark ? 20 : 0 }}
+          transition={{ type: "spring", stiffness: 500, damping: 32 }}
         />
-      </div>
-    </motion.button>
+      </span>
+    </button>
   );
 }
 
@@ -156,13 +166,14 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
   if (subView === "converter") {
     return (
       <div className="ff-page">
-        <div className="p-6">
+        <div className="p-6 lg:px-10 lg:pt-10">
           <button
             type="button"
             onClick={() => setSubView(null)}
-            className="flex items-center gap-2 mb-6 ff-text-muted text-sm"
+            className="flex items-center gap-1.5 mb-6 ff-text-muted text-sm"
           >
-            ← Voltar
+            <ArrowLeft className="w-4 h-4" />
+            {t("common.back")}
           </button>
           <CurrencyConverter />
         </div>
@@ -176,125 +187,102 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
 
   return (
     <div className="ff-page">
-      <div className="p-6">
+      <div className="p-6 lg:px-10 lg:pt-10 lg:max-w-2xl">
         <ScreenHeader title={t("profile.title")} />
 
-        <div className="ff-card-lg p-6 mb-6">
-          <div className="flex items-center gap-4">
-            <div className="flex flex-col items-center gap-1">
-              <label className="relative cursor-pointer flex-shrink-0">
-                <div className="w-20 h-20 rounded-full ff-avatar flex items-center justify-center text-2xl font-bold overflow-hidden">
-                  {uploadingPhoto ? (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    </div>
-                  ) : user?.photoURL ? (
-                    <img src={user.photoURL} alt="Foto de perfil" className="w-full h-full object-cover" />
-                  ) : (
-                    user?.avatarInitials ?? "?"
-                  )}
-                </div>
+        {/* Identificação */}
+        <div className="flex items-center gap-4 mb-6">
+          <label className="relative cursor-pointer flex-shrink-0" aria-label={t("profile.changePhoto")}>
+            <div className="w-[4.5rem] h-[4.5rem] rounded-full ff-avatar flex items-center justify-center text-xl font-bold overflow-hidden">
+              {uploadingPhoto ? (
                 <div
-                  className="absolute bottom-0 right-0 w-7 h-7 rounded-full flex items-center justify-center shadow-lg"
-                  style={{ backgroundColor: "var(--ff-cyan)" }}
-                >
-                  <Camera className="w-4 h-4 text-white" />
-                </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handlePhotoChange}
+                  className="w-6 h-6 border-2 rounded-full animate-spin"
+                  style={{ borderColor: "var(--ff-cyan)", borderTopColor: "transparent" }}
                 />
-              </label>
-              {user?.photoURL && (
-                <motion.button
-                  type="button"
-                  onClick={() => setShowRemoveModal(true)}
-                  className="flex items-center gap-1 text-xs mt-1"
-                  style={{ color: "var(--ff-expense)", cursor: "pointer" }}
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Trash2 className="w-3 h-3" />
-                  Remover
-                </motion.button>
+              ) : user?.photoURL ? (
+                <img src={user.photoURL} alt="Foto de perfil" className="w-full h-full object-cover" />
+              ) : (
+                user?.avatarInitials ?? "?"
               )}
             </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="ff-heading text-xl truncate">{user?.fullName ?? ""}</h3>
-              <p className="ff-text-muted text-sm truncate" title={user?.email ?? ""}>
-                {user?.email ?? ""}
-              </p>
-            </div>
+            <span
+              className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full flex items-center justify-center ff-fab"
+              style={{ border: "2px solid var(--ff-bg)" }}
+            >
+              <Camera className="w-3.5 h-3.5" />
+            </span>
+            <input type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
+          </label>
+          <div className="flex-1 min-w-0">
+            <p className="ff-heading text-xl truncate">{user?.fullName ?? ""}</p>
+            <p className="ff-text-muted text-sm truncate" title={user?.email ?? ""}>
+              {user?.email ?? ""}
+            </p>
           </div>
         </div>
 
-        {/* Os três números com o mesmo tamanho; valores grandes viram "R$ 12,3 mil" */}
-        <div className="grid grid-cols-3 gap-3 mb-6">
+        {/* Resumo em uma faixa só; valores grandes viram "R$ 12,3 mil" */}
+        <div className="ff-card grid grid-cols-3 mb-7">
           {[
             { value: String(activeGoals.length), label: t("profile.statGoals") },
             { value: formatCurrencyCompact(dashboardStats.accumulatedSavings), label: t("profile.statSaved") },
             { value: `${avgProgress.toFixed(0)}%`, label: t("profile.statProgress") },
-          ].map((stat) => (
-            <div key={stat.label} className="ff-card-lg px-2 py-4 text-center min-w-0">
-              <p className="ff-heading ff-num font-bold text-base whitespace-nowrap truncate">{stat.value}</p>
-              <p className="ff-text-muted text-xs mt-1">{stat.label}</p>
+          ].map((stat, i) => (
+            <div
+              key={stat.label}
+              className="px-2 py-3.5 text-center min-w-0"
+              style={i > 0 ? { borderLeft: "1px solid var(--ff-border)" } : undefined}
+            >
+              <p className="ff-text ff-num font-semibold text-base whitespace-nowrap truncate">{stat.value}</p>
+              <p className="ff-text-muted text-xs mt-0.5">{stat.label}</p>
             </div>
           ))}
         </div>
 
-        <div className="space-y-3 mb-6">
-          <LanguageToggle />
-          <DarkModeToggle />
-        </div>
+        <section className="mb-6">
+          <SectionTitle>{t("profile.sectionPreferences")}</SectionTitle>
+          <div className="ff-group">
+            <LanguageToggle />
+            <DarkModeToggle />
+          </div>
+        </section>
 
-        <div className="space-y-3 mb-6">
-          {menuItems.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <motion.button
-                key={item.id}
-                type="button"
-                onClick={() => setSubView(item.id as ProfileSubView | "converter")}
-                className="w-full ff-card-interactive p-4 flex items-center gap-4"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.05 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
-                  style={{ backgroundColor: `${item.color}20` }}
-                >
-                  <Icon className="w-5 h-5" style={{ color: item.color }} />
-                </div>
-                <span className="flex-1 text-left ff-text">{t(item.labelKey)}</span>
-                <ChevronRight className="w-5 h-5 ff-text-faint" />
-              </motion.button>
-            );
-          })}
-        </div>
+        {sections.map((section) => (
+          <section key={section.titleKey} className="mb-6">
+            <SectionTitle>{t(section.titleKey)}</SectionTitle>
+            <div className="ff-group">
+              {section.items.map((item) => (
+                <button key={item.id} type="button" onClick={() => setSubView(item.id)} className="ff-row">
+                  <RowIcon icon={item.icon} />
+                  <span className="flex-1 ff-text">{t(item.labelKey)}</span>
+                  <ChevronRight className="w-4 h-4 ff-text-faint" />
+                </button>
+              ))}
+              {section.titleKey === "profile.sectionAccount" && user?.photoURL && (
+                <button type="button" onClick={() => setShowRemoveModal(true)} className="ff-row">
+                  <span className="ff-cat-icon w-9 h-9 rounded-xl" style={{ ["--ff-cat" as string]: "var(--ff-expense)" }}>
+                    <Trash2 className="w-[1.1rem] h-[1.1rem]" />
+                  </span>
+                  <span className="flex-1" style={{ color: "var(--ff-expense)" }}>
+                    {t("profile.removePhoto")}
+                  </span>
+                </button>
+              )}
+            </div>
+          </section>
+        ))}
 
-        <motion.button
+        <button
           type="button"
           onClick={onLogout}
-          className="w-full ff-card-lg p-4 flex items-center justify-center gap-3 transition-all"
-          style={{
-            borderColor: "color-mix(in srgb, var(--ff-expense) 40%, transparent)",
-          }}
-          whileHover={{
-            backgroundColor: "color-mix(in srgb, var(--ff-expense) 10%, var(--ff-surface))",
-          }}
-          whileTap={{ scale: 0.98 }}
+          className="w-full ff-btn-danger py-3 flex items-center justify-center gap-2"
         >
-          <LogOut className="w-5 h-5" style={{ color: "var(--ff-expense)" }} />
-          <span className="font-semibold" style={{ color: "var(--ff-expense)" }}>
-            {t("profile.logOut")}
-          </span>
-        </motion.button>
+          <LogOut className="w-[1.1rem] h-[1.1rem]" />
+          {t("profile.logOut")}
+        </button>
 
         <div className="mt-6 text-center">
+          <Logo size={20} className="mb-2 opacity-80" />
           <p className="ff-text-faint text-xs">FinanceFlow v{__APP_VERSION__}</p>
           <p className="ff-text-faint text-xs mt-1">{t("profile.rights")}</p>
         </div>
@@ -310,7 +298,7 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="absolute inset-0 backdrop-blur-sm"
+              className="absolute inset-0"
               style={{ backgroundColor: "var(--ff-overlay)" }}
               onClick={() => setShowRemoveModal(false)}
             />
@@ -328,28 +316,17 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
                   <Trash2 className="w-7 h-7" style={{ color: "var(--ff-expense)" }} />
                 </div>
               </div>
-              <h3 className="ff-heading text-lg font-semibold text-center">Remover foto</h3>
+              <h3 className="ff-heading text-lg text-center">{t("profile.removePhoto")}</h3>
               <p className="ff-text-muted text-sm text-center">
-                Deseja remover sua foto de perfil? As iniciais serão exibidas no lugar.
+                {t("profile.removePhotoBody")}
               </p>
               <div className="flex gap-3 pt-2">
-                <motion.button
-                  type="button"
-                  onClick={() => setShowRemoveModal(false)}
-                  className="flex-1 ff-card-interactive py-3 rounded-2xl ff-text text-sm font-medium"
-                  whileTap={{ scale: 0.97 }}
-                >
-                  Cancelar
-                </motion.button>
-                <motion.button
-                  type="button"
-                  onClick={handleRemovePhoto}
-                  className="flex-1 py-3 rounded-2xl text-white text-sm font-semibold"
-                  style={{ backgroundColor: "var(--ff-expense)" }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  Remover
-                </motion.button>
+                <button type="button" onClick={() => setShowRemoveModal(false)} className="flex-1 ff-btn-secondary py-3 text-sm">
+                  {t("common.cancel")}
+                </button>
+                <button type="button" onClick={handleRemovePhoto} className="flex-1 ff-btn-danger py-3 text-sm">
+                  {t("profile.remove")}
+                </button>
               </div>
             </motion.div>
           </motion.div>

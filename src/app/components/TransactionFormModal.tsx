@@ -85,23 +85,21 @@ export default function TransactionFormModal({
   };
 
   const inputClass = (field: string) =>
-    `ff-input px-4 py-3 ${errors[field] ? "border border-red-400" : ""}`;
+    `ff-input px-4 py-3 ${errors[field] ? "ff-input-error" : ""}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:px-6">
       <motion.div
-        className="absolute inset-0 backdrop-blur-sm"
+        className="absolute inset-0"
         style={{ backgroundColor: "var(--ff-overlay)" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         onClick={onClose}
       />
       <motion.div
-        className="relative w-full max-w-md rounded-t-3xl overflow-hidden max-h-[90vh] overflow-y-auto"
-        style={{
-          background: "var(--ff-gradient-page)",
-          borderTop: "1px solid var(--ff-border)",
-        }}
+        className="ff-sheet relative w-full max-w-md"
+        role="dialog"
+        aria-modal="true"
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%" }}
@@ -111,22 +109,20 @@ export default function TransactionFormModal({
             <h2 className="ff-heading text-xl">
               {isEditing ? t("transactions.edit") : t("transactions.add")}
             </h2>
-            <button type="button" onClick={onClose} className="w-10 h-10 rounded-full ff-card-interactive flex items-center justify-center">
-              <X className="w-5 h-5" />
+            <button type="button" onClick={onClose} className="w-9 h-9 rounded-full ff-btn-secondary flex items-center justify-center" aria-label={t("common.close")}>
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           <div className="space-y-4">
             <FormField label={t("transactions.form.type")}>
-              <div className="flex gap-2">
+              <div className="ff-segmented">
                 {(["income", "expense", "transfer"] as TransactionType[]).map((tType) => (
                   <button
                     key={tType}
                     type="button"
                     onClick={() => setType(tType)}
-                    className={`flex-1 py-2 rounded-xl text-sm ${
-                      type === tType ? "ff-nav-active" : "ff-card-interactive"
-                    }`}
+                    aria-pressed={type === tType}
                   >
                     {t(`transactions.type.${tType}`)}
                   </button>
@@ -134,26 +130,26 @@ export default function TransactionFormModal({
               </div>
             </FormField>
 
-            <FormField label={<span>{t("transactions.form.name")} <span className="text-red-400">*</span></span>}>
+            <FormField label={<span>{t("transactions.form.name")} <span style={{ color: "var(--ff-expense)" }}>*</span></span>}>
               <input
                 value={name}
                 onChange={(e) => { setName(e.target.value); setErrors((p) => ({ ...p, name: "" })); }}
                 className={inputClass("name")}
                 placeholder={t("transactions.form.namePlaceholder")}
               />
-              {errors.name && <p className="text-red-400 text-xs mt-1">{errors.name}</p>}
+              {errors.name && <p className="text-xs mt-1.5" style={{ color: "var(--ff-expense)" }}>{errors.name}</p>}
             </FormField>
 
-            <FormField label={<span>{t("transactions.form.amount")} <span className="text-red-400">*</span></span>}>
+            <FormField label={<span>{t("transactions.form.amount")} <span style={{ color: "var(--ff-expense)" }}>*</span></span>}>
               <MoneyInput
                 value={amount}
                 onChange={(v) => { setAmount(v); setErrors((p) => ({ ...p, amount: "" })); }}
                 className={inputClass("amount")}
               />
-              {errors.amount && <p className="text-red-400 text-xs mt-1">{errors.amount}</p>}
+              {errors.amount && <p className="text-xs mt-1.5" style={{ color: "var(--ff-expense)" }}>{errors.amount}</p>}
             </FormField>
 
-            <FormField label={<span>{t("transactions.form.category")} <span className="text-red-400">*</span></span>}>
+            <FormField label={<span>{t("transactions.form.category")} <span style={{ color: "var(--ff-expense)" }}>*</span></span>}>
               <CustomSelect
                 value={category}
                 onChange={(v) => { setCategory(v); setErrors((p) => ({ ...p, category: "" })); }}
@@ -161,7 +157,7 @@ export default function TransactionFormModal({
                 placeholder={t("transactions.form.selectCategory")}
                 hasError={!!errors.category}
               />
-              {errors.category && <p className="text-red-400 text-xs mt-1">{errors.category}</p>}
+              {errors.category && <p className="text-xs mt-1.5" style={{ color: "var(--ff-expense)" }}>{errors.category}</p>}
             </FormField>
 
             <FormField label={t("transactions.form.date")}>
@@ -202,7 +198,7 @@ export default function TransactionFormModal({
             <motion.button
               type="button"
               onClick={handleSave}
-              className="w-full ff-btn-primary py-4"
+              className="w-full ff-btn-primary py-3.5"
               whileTap={{ scale: 0.98 }}
             >
               {t("addExpense.save")}

@@ -1,49 +1,13 @@
-import { useId, useMemo } from "react";
-import { formatCurrency } from "../../utils/format";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { formatCurrency, formatPercent } from "../../utils/format";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 interface BalanceHeroProps {
   balance: number;
-  /** Receitas − despesas do mês atual */
-  monthNet: number;
-  /** Saldo de cada mês, do mais antigo ao mais recente */
-  trend: number[];
-}
-
-const W = 400;
-const H = 220;
-const FALLBACK = [0.32, 0.46, 0.4, 0.58, 0.52, 0.7];
-
-/** Normaliza para 0..1; com poucos dados usa uma curva neutra */
-function normalize(values: number[]): number[] {
-  if (values.length < 2) return FALLBACK;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  if (max - min < 1e-6) return values.map(() => 0.5);
-  return values.map((v) => (v - min) / (max - min));
-}
-
-/** Curva suave (Catmull-Rom → Bézier) passando pelos pontos */
-function smoothPath(points: [number, number][]): string {
-  if (points.length < 2) return "";
-  let d = `M${points[0][0].toFixed(1)},${points[0][1].toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i - 1] ?? points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = points[i + 2] ?? p2;
-    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-  }
-  return d;
-}
-
-function toPoints(norm: number[], top: number, bottom: number): [number, number][] {
-  const step = W / (norm.length - 1);
-  return norm.map((v, i) => [i * step, bottom - v * (bottom - top)]);
+  monthlyIncome: number;
+  monthlyExpenses: number;
+  incomeChangePercent: number;
+  expenseChangePercent: number;
 }
 
 /** Separa "R$", parte inteira e centavos para dar hierarquia ao número */
@@ -59,114 +23,87 @@ function splitCurrency(value: number) {
     .join("");
   const fraction = parts.find((p) => p.type === "fraction")?.value ?? "00";
   const decimal = parts.find((p) => p.type === "decimal")?.value ?? ",";
-  return { symbol, sign, integer, cents: `${decimal}${fraction}` };
+  return { symbol, sign: sign ? "−" : "", integer, cents: `${decimal}${fraction}` };
+}
+
+/** Variação em relação ao mês anterior; some quando não há mês anterior para comparar */
+function Change({ value, goodWhenUp }: { value: number; goodWhenUp: boolean }) {
+  const { t, locale } = useLanguage();
+  if (!value) return null;
+  const good = (value > 0) === goodWhenUp;
+  return (
+    <span
+      className="ff-num text-xs font-medium block mt-0.5"
+      style={{ color: good ? "var(--ff-success)" : "var(--ff-expense)" }}
+      title={t("home.fromLastMonth")}
+    >
+      {value > 0 ? "+" : "−"}
+      {formatPercent(Math.abs(value), locale)}% <span className="ff-text-faint font-normal hidden sm:inline">{t("home.vsLastMonth")}</span>
+    </span>
+  );
 }
 
 /**
- * Cartão de saldo. A linha do fundo é o histórico real de saldo mensal,
- * em três profundidades que se deslocam em velocidades diferentes ao rolar
- * (paralaxe em CSS, ver .ff-hero-layer em motion.css).
+ * Saldo em destaque direto sobre o fundo, com as entradas e saídas do mês logo abaixo.
+ * Sem cartão colorido nem gráfico decorativo: o número é o centro da tela.
  */
-export default function BalanceHero({ balance, monthNet, trend }: BalanceHeroProps) {
+export default function BalanceHero({
+  balance,
+  monthlyIncome,
+  monthlyExpenses,
+  incomeChangePercent,
+  expenseChangePercent,
+}: BalanceHeroProps) {
   const { t } = useLanguage();
-  const id = useId().replace(/:/g, "");
   const { symbol, sign, integer, cents } = splitCurrency(balance);
 
-  const paths = useMemo(() => {
-    const norm = normalize(trend);
-    const main = toPoints(norm, 138, 204);
-    const echo = toPoints(
-      norm.map((v, i) => Math.min(1, v * 0.7 + 0.18 + (i % 2 ? 0.05 : -0.03))),
-      118,
-      200
-    );
-    const deep = toPoints(
-      norm.map((v) => v * 0.45 + 0.35),
-      100,
-      214
-    );
-    const mainD = smoothPath(main);
-    return {
-      main: mainD,
-      area: `${mainD} L${W},${H} L0,${H} Z`,
-      echo: smoothPath(echo),
-      deep: `${smoothPath(deep)} L${W},${H} L0,${H} Z`,
-      end: main[main.length - 1],
-    };
-  }, [trend]);
-
-  const positive = monthNet >= 0;
+  const cells = [
+    {
+      label: t("home.income"),
+      value: monthlyIncome,
+      change: incomeChangePercent,
+      goodWhenUp: true,
+      icon: ArrowDownLeft,
+      color: "var(--ff-success)",
+    },
+    {
+      label: t("home.expenses"),
+      value: monthlyExpenses,
+      change: expenseChangePercent,
+      goodWhenUp: false,
+      icon: ArrowUpRight,
+      color: "var(--ff-expense)",
+    },
+  ];
 
   return (
-    <section className="ff-hero p-6 pb-24 mb-6" aria-label={t("home.totalBalance")}>
-      <svg
-        className="ff-hero-art"
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="xMidYMax slice"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id={`area-${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id={`glow-${id}`}>
-            <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        <g className="ff-hero-layer" data-depth="1">
-          <path d={paths.deep} fill="#fff" opacity="0.06" />
-        </g>
-        <g className="ff-hero-layer" data-depth="2">
-          <path
-            d={paths.echo}
-            fill="none"
-            stroke="#fff"
-            strokeOpacity="0.2"
-            strokeWidth="1.25"
-            strokeDasharray="2 5"
-            strokeLinecap="round"
-          />
-        </g>
-        <g className="ff-hero-layer" data-depth="3">
-          <path d={paths.area} fill={`url(#area-${id})`} />
-          <path
-            className="ff-hero-line"
-            d={paths.main}
-            pathLength={1}
-            fill="none"
-            stroke="#fff"
-            strokeOpacity="0.85"
-            strokeWidth="2.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx={paths.end[0] - 2} cy={paths.end[1]} r="14" fill={`url(#glow-${id})`} opacity="0.5" />
-          <circle cx={paths.end[0] - 2} cy={paths.end[1]} r="3.5" fill="#fff" />
-        </g>
-      </svg>
-
-      <div className="ff-hero-content relative">
-        <p className="text-sm font-medium opacity-80">{t("home.totalBalance")}</p>
-        <p className="ff-num mt-1 flex items-baseline gap-1 tracking-[-0.03em]">
-          <span className="text-lg font-semibold opacity-80">
+    <section className="ff-hero mb-7" aria-label={t("home.totalBalance")}>
+      <div className="ff-hero-content">
+        <p className="ff-text-muted text-sm">{t("home.totalBalance")}</p>
+        <p className="ff-num mt-1 flex items-baseline gap-1.5" style={{ fontFamily: "var(--ff-font-display)" }}>
+          <span className="text-xl font-semibold ff-text-muted">
             {sign}
             {symbol}
           </span>
-          <span className="text-[2.6rem] leading-none font-bold">{integer}</span>
-          <span className="text-xl font-semibold opacity-70">{cents}</span>
+          <span className="text-[2.75rem] leading-none font-bold tracking-[-0.035em] ff-text">{integer}</span>
+          <span className="text-xl font-semibold ff-text-muted">{cents}</span>
         </p>
-        <p className="ff-num mt-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm bg-black/15">
-          <span
-            className="w-1.5 h-1.5 rounded-full"
-            style={{ background: positive ? "#b6ffe9" : "#ffd0df" }}
-            aria-hidden="true"
-          />
-          {t("home.thisMonth")} {positive ? "+" : "−"}
-          {formatCurrency(Math.abs(monthNet))}
-        </p>
+      </div>
+
+      <p className="ff-text-muted text-xs mt-5 mb-2">{t("home.thisMonth")}</p>
+      <div className="grid grid-cols-2 gap-3">
+        {cells.map(({ label, value, change, goodWhenUp, icon: Icon, color }) => (
+          <div key={label} className="ff-card p-3.5">
+            <span className="flex items-center gap-1.5 ff-text-muted text-xs">
+              <Icon className="w-3.5 h-3.5" style={{ color }} strokeWidth={2.25} aria-hidden="true" />
+              {label}
+            </span>
+            <p className="ff-num ff-text font-semibold text-[1.0625rem] mt-1 tracking-[-0.01em] truncate">
+              {formatCurrency(value)}
+            </p>
+            <Change value={change} goodWhenUp={goodWhenUp} />
+          </div>
+        ))}
       </div>
     </section>
   );
