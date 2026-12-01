@@ -44,6 +44,8 @@ export type SocialProvider = "google" | "apple";
 interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
+  socialError: string | null;
+  clearSocialError: () => void;
   login: (email: string, password: string) => Promise<Result>;
   register: (data: { fullName: string; email: string; password: string }) => Promise<Result>;
   requestPasswordReset: (email: string) => Promise<Result>;
@@ -120,6 +122,21 @@ function fallbackUser(firebaseUser: FirebaseUser): AuthUser {
   };
 }
 
+/**
+ * No celular (e no app instalado) o pop-up abre outra aba/janela; ao escolher a conta,
+ * ela fecha e muitas vezes o resultado não volta para o app ("auth/popup-closed-by-user").
+ * Nesses casos o login por redirecionamento é o caminho confiável, já que o authDomain
+ * é o próprio domínio do app (veja services/firebase.ts).
+ */
+function prefersRedirect(): boolean {
+  if (typeof window === "undefined") return false;
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const isInstalledApp =
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return isMobile || isInstalledApp;
+}
+
 function buildProvider(provider: SocialProvider): FirebaseAuthProvider {
   if (provider === "google") {
     const google = new GoogleAuthProvider();
@@ -152,6 +169,8 @@ async function ensureProfile(firebaseUser: FirebaseUser) {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Erro do login por redirecionamento, mostrado na tela de login quando a página volta
+  const [socialError, setSocialError] = useState<string | null>(null);
 
   const refreshUser = useCallback(async () => {
     const firebaseUser = auth.currentUser;
@@ -172,7 +191,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(fallbackUser(result.user));
         }
       })
-      .catch((err) => console.error("Erro no login por redirecionamento:", err));
+      .catch((err) => {
+        console.error("Erro no login por redirecionamento:", err);
+        const key = authErrorKey(err, "auth.socialFailed");
+        if (key !== "auth.socialCancelled") setSocialError(key);
+      });
   }, []);
 
   useEffect(() => {
@@ -236,6 +259,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const loginWithProvider = async (provider: SocialProvider): Promise<Result> => {
+    if (prefersRedirect()) {
+      try {
+        // A página sai para o Google e volta; o resultado é lido em getRedirectResult
+        await signInWithRedirect(auth, buildProvider(provider));
+        return { success: true };
+      } catch (redirectErr) {
+        return { success: false, error: authErrorKey(redirectErr, "auth.socialFailed") };
+      }
+    }
     try {
       const { user: firebaseUser } = await signInWithPopup(auth, buildProvider(provider));
       // A conta já está autenticada aqui: uma falha ao criar/ler o perfil não pode
@@ -250,7 +282,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: true };
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      // navegadores que bloqueiam pop-up (comum no celular): usa redirecionamento
+      // O pop-up pode "fechar" depois de a conta já ter entrado: nesse caso segue logado
+      if (auth.currentUser) return { success: true };
+      // navegadores que bloqueiam pop-up: usa redirecionamento
       if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
         try {
           await signInWithRedirect(auth, buildProvider(provider));
@@ -308,6 +342,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         isLoading,
+        socialError,
+        clearSocialError: () => setSocialError(null),
         login,
         register,
         requestPasswordReset,
