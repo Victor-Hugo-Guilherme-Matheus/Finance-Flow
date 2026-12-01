@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal, ReceiptText } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useFinance } from "../../context/FinanceContext";
 import type { Transaction, TransactionType } from "../../types";
-import { formatCurrency, formatDayLabel } from "../../utils/format";
+import { formatCurrency, formatDayLabel, intlLocale, normalizeText } from "../../utils/format";
 import { EmptyState, LoadingSpinner } from "./shared/UiHelpers";
 import { ScreenHeader } from "./shared/ScreenHeader";
 import { TransactionRow } from "./shared/TransactionRow";
@@ -14,7 +14,7 @@ import TransactionDetailModal from "./TransactionDetailModal";
 type FilterType = "all" | TransactionType;
 
 export default function TransactionsScreen() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { transactions, isLoading, deleteTransaction } = useFinance();
   const [search, setSearch] = useState("");
   const [showFilters, setShowFilters] = useState(false);
@@ -35,13 +35,13 @@ export default function TransactionsScreen() {
 
   const filtered = useMemo(() => {
     return transactions.filter((tx) => {
-      const searchLower = search.toLowerCase();
+      // Busca sem diferenciar maiúsculas e acentos, também pelo nome da categoria no idioma atual
+      const query = normalizeText(search.trim());
       const matchesSearch =
-        !search ||
-        tx.name.toLowerCase().includes(searchLower) ||
-        tx.category.toLowerCase().includes(searchLower) ||
-        (tx.description?.toLowerCase().includes(searchLower) ?? false) ||
-        (tx.notes?.toLowerCase().includes(searchLower) ?? false);
+        !query ||
+        [tx.name, t(`categories.${tx.category}`), tx.description, tx.notes].some(
+          (field) => !!field && normalizeText(field).includes(query)
+        );
 
       const matchesType = filterType === "all" || tx.type === filterType;
       const matchesCategory = filterCategory === "all" || tx.category === filterCategory;
@@ -71,6 +71,7 @@ export default function TransactionsScreen() {
     filterPeriodEnd,
     filterMinAmount,
     filterMaxAmount,
+    t,
   ]);
 
   const grouped = useMemo(() => {
@@ -282,13 +283,21 @@ export default function TransactionsScreen() {
 
         {/* Listagem */}
         {filtered.length === 0 ? (
-          <EmptyState title={t("transactions.empty")} description={t("transactions.emptyHint")} icon={ReceiptText} />
+          <EmptyState
+            title={t("transactions.empty")}
+            description={
+              search.trim() || filterType !== "all" || activeFilterCount > 0
+                ? t("transactions.noResultsHint")
+                : t("transactions.emptyHint")
+            }
+            icon={ReceiptText}
+          />
         ) : (
           <div className="space-y-2">
             {grouped.map(({ date, txs, net }) => (
-              <section key={date} aria-label={formatDayLabel(date, t)}>
+              <section key={date} aria-label={formatDayLabel(date, t, intlLocale(locale))}>
                 <div className="ff-day-header">
-                  <h2 className="ff-text-muted text-sm font-medium">{formatDayLabel(date, t)}</h2>
+                  <h2 className="ff-text-muted text-sm font-medium">{formatDayLabel(date, t, intlLocale(locale))}</h2>
                   {net !== 0 && (
                     <span className="ff-num ff-text-faint text-xs">
                       {net > 0 ? "+" : "−"}

@@ -2,7 +2,8 @@ import { motion } from "motion/react";
 import { X, Edit, Trash2, History } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 import type { Transaction } from "../../types";
-import { formatCurrency, formatDate } from "../../utils/format";
+import { formatCurrency, formatDate, intlLocale, isoToLocalDate } from "../../utils/format";
+import { getAmountSign } from "../../utils/categoryIcons";
 
 interface TransactionDetailModalProps {
   transaction: Transaction;
@@ -17,7 +18,7 @@ export default function TransactionDetailModal({
   onEdit,
   onDelete,
 }: TransactionDetailModalProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:px-6">
@@ -51,7 +52,7 @@ export default function TransactionDetailModal({
                 color: transaction.type === "income" ? "var(--ff-cyan)" : "var(--ff-text)",
               }}
             >
-              {transaction.type === "income" ? "+" : "-"}
+              {getAmountSign(transaction.type)}
               {formatCurrency(transaction.amount)}
             </p>
             <p className="ff-heading text-lg mt-2">{transaction.name}</p>
@@ -63,7 +64,7 @@ export default function TransactionDetailModal({
           <div className="ff-card-lg p-4 space-y-3 mb-6">
             <div className="flex justify-between">
               <span className="ff-text-muted text-sm">{t("transactions.form.date")}</span>
-              <span className="ff-text text-sm">{formatDate(transaction.date)}</span>
+              <span className="ff-text text-sm">{formatDate(transaction.date, intlLocale(locale))}</span>
             </div>
             {transaction.description && (
               <div className="flex justify-between gap-4">
@@ -100,7 +101,7 @@ export default function TransactionDetailModal({
                         ? t(`transactions.historyActions.${entry.action}`)
                         : entry.action}
                     </span>
-                    <span className="ff-text-faint text-xs">{formatDate(entry.date.split("T")[0])}</span>
+                    <span className="ff-text-faint text-xs">{formatDate(isoToLocalDate(entry.date), intlLocale(locale))}</span>
                   </div>
                 ))}
               </div>

@@ -5,6 +5,22 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/): `M
 
 A versão exibida no app (Perfil, rodapé) vem do campo `version` do `package.json`.
 
+## [1.3.1] - 2026-12-01
+
+### Corrigido
+- Nome, descrição e observações com tamanho limitado ao que o banco aceita (100, 300 e 1000 caracteres).
+  Antes, um texto maior era recusado pelo servidor e, sem internet, o lançamento sumia ao sincronizar.
+- Mensagem clara quando um lançamento não é salvo, também no lançamento rápido e na lista de compras.
+- Meta criada ou editada com o valor já no alvo passa a ficar em "Concluídas", e não mais em "Ativas" com mais de 100%.
+- Resumo das metas e "Progresso médio" do Perfil não passam mais de 100% por meta.
+- Cartão de Conquistas não mostra mais um texto fixo sobre a reserva de emergência.
+- Datas do histórico não caem mais no dia seguinte para registros feitos à noite.
+- Meta com prazo vencido mostra "Prazo encerrado" em vez de "0 dias restantes".
+- Busca encontra pelo nome da categoria ("alimentação") e ignora acentos ("farmacia").
+- Busca sem resultado mostra "Tente outra palavra ou limpe os filtros".
+- Datas, rótulos "(opcional)", mensagens de erro, conversor de moedas e conquistas traduzidos no inglês.
+- Sinal de menos tipográfico (−) também no detalhe da transação.
+
 ## [1.3.0] - 2026-12-01
 
 ### Adicionado

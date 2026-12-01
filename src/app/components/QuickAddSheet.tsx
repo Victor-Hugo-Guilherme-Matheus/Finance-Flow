@@ -43,6 +43,7 @@ export default function QuickAddSheet({ onClose, onMoreDetails, onOpenShopping, 
   const [paymentMethod, setPaymentMethod] = useState(getLastPaymentMethod());
   const [errors, setErrors] = useState<{ amount?: boolean; category?: boolean }>({});
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   const frequent = useMemo(() => getFrequentEntries(transactions, 6), [transactions]);
   const knownNames = useMemo(() => getKnownNames(transactions), [transactions]);
@@ -74,6 +75,7 @@ export default function QuickAddSheet({ onClose, onMoreDetails, onOpenShopping, 
     if (nextErrors.amount || nextErrors.category) return;
 
     setSaving(true);
+    setSaveError(false);
     try {
       await addTransaction({
         name: (name.trim() || t(`categories.${category}`)).slice(0, 100),
@@ -87,6 +89,7 @@ export default function QuickAddSheet({ onClose, onMoreDetails, onOpenShopping, 
       onClose();
     } catch (err) {
       console.error("Erro ao salvar lançamento rápido:", err);
+      setSaveError(true);
       setSaving(false);
     }
   };
@@ -225,6 +228,12 @@ export default function QuickAddSheet({ onClose, onMoreDetails, onOpenShopping, 
             ))}
           </datalist>
         </div>
+
+        {saveError && (
+          <p className="text-sm" style={{ color: "var(--ff-expense)" }} role="alert">
+            {t("common.saveError")}
+          </p>
+        )}
 
         <div className="flex gap-3">
           <button

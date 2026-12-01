@@ -16,7 +16,7 @@ import {
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useAuth } from "../../context/AuthContext";
 import { useFinance } from "../../context/FinanceContext";
-import { formatCurrency, formatRelativeDate } from "../../utils/format";
+import { formatCurrency, formatRelativeDate, intlLocale } from "../../utils/format";
 import { getCategoryColor, getCategoryIcon } from "../../utils/categoryIcons";
 import { LoadingSpinner, EmptyState } from "./shared/UiHelpers";
 import { ScreenHeader } from "./shared/ScreenHeader";
@@ -62,7 +62,7 @@ interface HomeDashboardProps {
 }
 
 export default function HomeDashboard({ onSeeAllTransactions }: HomeDashboardProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { user } = useAuth();
   const { transactions, dashboardStats, categoryBreakdown, monthlyComparison, highlights, isLoading } =
     useFinance();
@@ -359,7 +359,7 @@ export default function HomeDashboard({ onSeeAllTransactions }: HomeDashboardPro
                   <TransactionRow
                     key={transaction.id}
                     transaction={transaction}
-                    meta={formatRelativeDate(transaction.date, t)}
+                    meta={formatRelativeDate(transaction.date, t, intlLocale(locale))}
                   />
                 ))}
               </div>

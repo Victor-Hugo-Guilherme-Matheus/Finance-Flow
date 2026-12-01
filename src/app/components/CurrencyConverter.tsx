@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowLeftRight, RefreshCw, ChevronDown, Search } from "lucide-react";
 import { getCurrencies, convertCurrency } from "../../services/exchangeService";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const POPULAR_CURRENCIES = ["BRL", "USD", "EUR", "GBP", "JPY", "ARS", "CAD", "CHF"];
 
@@ -13,6 +14,7 @@ interface CurrencySelectProps {
 }
 
 function CurrencySelect({ value, onChange, currencies, label }: CurrencySelectProps) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -75,7 +77,7 @@ function CurrencySelect({ value, onChange, currencies, label }: CurrencySelectPr
                   autoFocus
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Buscar moeda..."
+                  placeholder={t("converter.search")}
                   className="ff-input pl-9 pr-3 py-2 text-sm w-full"
                 />
               </div>
@@ -117,6 +119,7 @@ function CurrencySelect({ value, onChange, currencies, label }: CurrencySelectPr
 }
 
 export default function CurrencyConverter() {
+  const { t } = useLanguage();
   const [currencies, setCurrencies] = useState<Record<string, string>>({});
   const [from, setFrom] = useState("BRL");
   const [to, setTo] = useState("USD");
@@ -128,12 +131,12 @@ export default function CurrencyConverter() {
   useEffect(() => {
     getCurrencies()
       .then(setCurrencies)
-      .catch(() => setError("Erro ao carregar moedas."));
+      .catch(() => setError(t("converter.loadError")));
   }, []);
 
   const handleConvert = async () => {
     if (!amount || parseFloat(amount) <= 0) {
-      setError("Digite um valor válido.");
+      setError(t("converter.invalidAmount"));
       return;
     }
     setError("");
@@ -142,7 +145,7 @@ export default function CurrencyConverter() {
       const converted = await convertCurrency(from, to, parseFloat(amount));
       setResult(converted);
     } catch {
-      setError("Erro ao converter. Tente novamente.");
+      setError(t("converter.convertError"));
     } finally {
       setLoading(false);
     }
@@ -156,10 +159,10 @@ export default function CurrencyConverter() {
 
   return (
     <div className="ff-card-lg p-6 space-y-4">
-      <h3 className="ff-heading font-semibold text-lg">Conversor de Moedas</h3>
+      <h3 className="ff-heading font-semibold text-lg">{t("converter.title")}</h3>
 
       <div>
-        <label className="ff-text-muted text-xs mb-1 block">Valor</label>
+        <label className="ff-text-muted text-xs mb-1 block">{t("converter.amount")}</label>
         <input
           type="number"
           value={amount}
@@ -175,7 +178,7 @@ export default function CurrencyConverter() {
           value={from}
           onChange={(v) => { setFrom(v); setResult(null); }}
           currencies={currencies}
-          label="De"
+          label={t("converter.from")}
         />
 
         <motion.button
@@ -191,7 +194,7 @@ export default function CurrencyConverter() {
           value={to}
           onChange={(v) => { setTo(v); setResult(null); }}
           currencies={currencies}
-          label="Para"
+          label={t("converter.to")}
         />
       </div>
 
@@ -215,7 +218,7 @@ export default function CurrencyConverter() {
         className="w-full ff-btn-primary py-4 flex items-center justify-center gap-2"
         whileTap={{ scale: 0.98 }}
       >
-        {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : "Converter"}
+        {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : t("converter.convert")}
       </motion.button>
     </div>
   );

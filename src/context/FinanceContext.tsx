@@ -201,7 +201,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       if (!uid) return;
       await queueWrite(addDoc(goalsCol(uid), {
         ...withoutSystemFields(data),
-        status: "active",
+        // meta criada já com o valor do alvo nasce concluída
+        status: data.currentAmount >= data.targetAmount ? "completed" : "active",
         history: [historyEntry("created", data.currentAmount)],
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
