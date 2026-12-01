@@ -219,7 +219,7 @@ src/
 - [x] Login com Google
 - [x] Publicado no Firebase Hosting
 - [ ] Login com Apple
-- [ ] App instalável (PWA) e modo offline
+- [x] App instalável (PWA) e modo offline
 - [ ] Orçamento por categoria com alertas
 - [ ] Fatura de cartão, parcelamento e contas recorrentes
 - [ ] Importação de extrato (OFX/CSV)

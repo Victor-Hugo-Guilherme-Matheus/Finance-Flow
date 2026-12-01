@@ -20,7 +20,7 @@ import {
   arrayUnion,
   serverTimestamp,
 } from "firebase/firestore";
-import { db } from "../services/firebase";
+import { db, queueWrite } from "../services/firebase";
 import {
   cardDoc,
   cardsCol,
@@ -165,13 +165,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const addTransaction = useCallback(
     async (data: NewTransaction) => {
       if (!uid) return;
-      await addDoc(transactionsCol(uid), {
+      await queueWrite(addDoc(transactionsCol(uid), {
         ...withoutSystemFields(data),
         type: data.type ?? "expense",
         history: [historyEntry("created")],
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      }));
     },
     [uid]
   );
@@ -179,11 +179,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const updateTransaction = useCallback(
     async (id: string, data: Partial<Transaction>) => {
       if (!uid) return;
-      await updateDoc(transactionDoc(uid, id), {
+      await queueWrite(updateDoc(transactionDoc(uid, id), {
         ...withoutSystemFields(data),
         history: arrayUnion(historyEntry("updated")),
         updatedAt: serverTimestamp(),
-      });
+      }));
     },
     [uid]
   );
@@ -191,7 +191,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const deleteTransaction = useCallback(
     async (id: string) => {
       if (!uid) return;
-      await deleteDoc(transactionDoc(uid, id));
+      await queueWrite(deleteDoc(transactionDoc(uid, id)));
     },
     [uid]
   );
@@ -199,13 +199,13 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const addGoal = useCallback(
     async (data: NewGoal) => {
       if (!uid) return;
-      await addDoc(goalsCol(uid), {
+      await queueWrite(addDoc(goalsCol(uid), {
         ...withoutSystemFields(data),
         status: "active",
         history: [historyEntry("created", data.currentAmount)],
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
+      }));
     },
     [uid]
   );
@@ -215,11 +215,11 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       if (!uid) return;
       const action =
         data.status === "completed" ? "completed" : data.status === "closed" ? "closed" : "updated";
-      await updateDoc(goalDoc(uid, id), {
+      await queueWrite(updateDoc(goalDoc(uid, id), {
         ...withoutSystemFields(data),
         history: arrayUnion(historyEntry(action, data.currentAmount)),
         updatedAt: serverTimestamp(),
-      });
+      }));
     },
     [uid]
   );
@@ -227,7 +227,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   const deleteGoal = useCallback(
     async (id: string) => {
       if (!uid) return;
-      await deleteDoc(goalDoc(uid, id));
+      await queueWrite(deleteDoc(goalDoc(uid, id)));
     },
     [uid]
   );
@@ -251,7 +251,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       });
       cards.filter((c) => !keep.has(c.id)).forEach((c) => batch.delete(cardDoc(uid, c.id)));
 
-      await batch.commit();
+      await queueWrite(batch.commit());
     },
     [uid, cards]
   );
@@ -260,7 +260,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     async (prefs: UserPreferences) => {
       if (!uid) return;
       setPreferences(prefs);
-      await setDoc(preferencesDoc(uid), { ...prefs, updatedAt: serverTimestamp() });
+      await queueWrite(setDoc(preferencesDoc(uid), { ...prefs, updatedAt: serverTimestamp() }));
     },
     [uid]
   );

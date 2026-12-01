@@ -4,6 +4,13 @@ const pt = {
   splash: {
     tagline: "Gestão financeira inteligente",
   },
+  pwa: {
+    updateTitle: "Nova versão disponível",
+    updateAction: "Atualizar",
+    dismiss: "Agora não",
+    offline: "Sem internet: suas alterações serão enviadas quando a conexão voltar",
+    offlineReady: "Pronto para usar sem internet",
+  },
   common: {
     back: "Voltar",
     save: "Salvar",
@@ -333,6 +340,13 @@ type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };
 const en: Widen<typeof pt> = {
   splash: {
     tagline: "Smart financial management",
+  },
+  pwa: {
+    updateTitle: "New version available",
+    updateAction: "Update",
+    dismiss: "Not now",
+    offline: "Offline: your changes will sync when you reconnect",
+    offlineReady: "Ready to use offline",
   },
   common: {
     back: "Back",

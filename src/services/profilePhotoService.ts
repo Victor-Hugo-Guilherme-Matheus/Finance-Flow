@@ -1,5 +1,6 @@
 import { deleteDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { profilePhotoDoc } from "./db";
+import { queueWrite } from "./firebase";
 
 /**
  * A foto fica em users/{uid}/settings/profilePhoto, separada do perfil,
@@ -46,10 +47,10 @@ function compressImage(file: File): Promise<string> {
 
 export async function uploadProfilePhoto(userId: string, file: File): Promise<string> {
   const dataUrl = await compressImage(file);
-  await setDoc(profilePhotoDoc(userId), { dataUrl, updatedAt: serverTimestamp() });
+  await queueWrite(setDoc(profilePhotoDoc(userId), { dataUrl, updatedAt: serverTimestamp() }));
   return dataUrl;
 }
 
 export async function removeProfilePhoto(userId: string): Promise<void> {
-  await deleteDoc(profilePhotoDoc(userId));
+  await queueWrite(deleteDoc(profilePhotoDoc(userId)));
 }
