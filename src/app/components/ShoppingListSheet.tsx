@@ -58,6 +58,7 @@ export default function ShoppingListSheet({ onClose }: ShoppingListSheetProps) {
   const [amount, setAmount] = useState("");
   const [itemName, setItemName] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   // Guarda a cada mudança: fechar o app no meio da compra não perde nada
   useEffect(() => {
@@ -93,6 +94,7 @@ export default function ShoppingListSheet({ onClose }: ShoppingListSheetProps) {
   const finish = async () => {
     if (count === 0) return;
     setSaving(true);
+    setSaveError(false);
     try {
       await addTransaction({
         name: (draft.store.trim() || t("shopping.defaultStore")).slice(0, 100),
@@ -108,6 +110,7 @@ export default function ShoppingListSheet({ onClose }: ShoppingListSheetProps) {
       onClose();
     } catch (err) {
       console.error("Erro ao finalizar compra:", err);
+      setSaveError(true);
       setSaving(false);
     }
   };
@@ -268,6 +271,11 @@ export default function ShoppingListSheet({ onClose }: ShoppingListSheetProps) {
             </div>
           </div>
 
+          {saveError && (
+            <p className="text-sm" style={{ color: "var(--ff-expense)" }} role="alert">
+              {t("common.saveError")}
+            </p>
+          )}
           <p className="ff-text-faint text-xs">{t("shopping.keptHint")}</p>
         </div>
 

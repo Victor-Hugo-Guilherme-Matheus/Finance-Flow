@@ -7,6 +7,13 @@ import type { Goal } from "../../types";
 import { GOAL_CATEGORIES, CATEGORY_COLORS, CATEGORY_ICONS } from "../../utils/constants";
 import { validateAmount, validateRequired } from "../../utils/validation";
 import { AlertMessage, FormField, CustomSelect } from "./shared/UiHelpers";
+
+/** Data local daqui a N dias, "AAAA-MM-DD" (toISOString usaria UTC e poderia cair no dia seguinte) */
+function localDatePlusDays(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 import { MoneyInput } from "./shared/MoneyInput";
 
 interface GoalFormModalProps {
@@ -23,7 +30,7 @@ export default function GoalFormModal({ goal, onClose }: GoalFormModalProps) {
   const [targetAmount, setTargetAmount] = useState(goal?.targetAmount?.toString() ?? "");
   const [currentAmount, setCurrentAmount] = useState(goal?.currentAmount?.toString() ?? "0");
   const [deadline, setDeadline] = useState(
-    goal?.deadline ?? new Date(Date.now() + 90 * 86400000).toISOString().split("T")[0]
+    goal?.deadline ?? localDatePlusDays(90)
   );
   const [category, setCategory] = useState(goal?.category ?? "savings");
   const [error, setError] = useState("");
@@ -48,7 +55,11 @@ export default function GoalFormModal({ goal, onClose }: GoalFormModalProps) {
     };
 
     if (isEditing && goal) {
-      updateGoal(goal.id, data);
+      // Ao editar valores, a meta ativa que bateu o alvo vira concluída (e volta a ativa se baixar)
+      const reached = data.currentAmount >= data.targetAmount;
+      const status =
+        goal.status === "closed" ? "closed" : reached ? "completed" : "active";
+      updateGoal(goal.id, status === goal.status ? data : { ...data, status });
     } else {
       addGoal(data);
     }
@@ -84,7 +95,7 @@ export default function GoalFormModal({ goal, onClose }: GoalFormModalProps) {
 
           <div className="space-y-4">
             <FormField label={t("goals.form.name")}>
-              <input value={name} onChange={(e) => setName(e.target.value)} className="ff-input px-4 py-3" />
+              <input value={name} onChange={(e) => setName(e.target.value)} className="ff-input px-4 py-3" maxLength={100} />
             </FormField>
 
             <FormField label={t("goals.form.target")}>

@@ -10,6 +10,27 @@ export function parseLocalDate(dateStr: string): Date {
   return new Date(dateStr);
 }
 
+/** Texto para comparação: minúsculas e sem acentos ("Farmácia" → "farmacia") */
+export function normalizeText(value: string): string {
+  return value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+
+/** Código de idioma do app ("pt" | "en") para o formato do Intl */
+export function intlLocale(locale: string): string {
+  return locale === "en" ? "en-US" : "pt-BR";
+}
+
+/**
+ * Data local "AAAA-MM-DD" de um instante ISO (ex.: histórico "2026-12-02T01:30:00Z").
+ * Cortar o texto em "T" usaria o dia em UTC: às 22h de Brasília já seria o dia seguinte.
+ */
+export function isoToLocalDate(iso: string): string {
+  if (/^d{4}-d{2}-d{2}$/.test(iso)) return iso;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /** Data de hoje no fuso local, no formato "AAAA-MM-DD" */
 export function todayLocalISO(): string {
   const d = new Date();
@@ -50,7 +71,11 @@ export function formatDate(dateStr: string, locale = "pt-BR"): string {
   }).format(parseLocalDate(dateStr));
 }
 
-export function formatRelativeDate(dateStr: string, t: (key: string, params?: Record<string, string | number>) => string): string {
+export function formatRelativeDate(
+  dateStr: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+  locale = "pt-BR"
+): string {
   const date = parseLocalDate(dateStr);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -61,7 +86,7 @@ export function formatRelativeDate(dateStr: string, t: (key: string, params?: Re
   if (diffDays === 0) return t("dates.today");
   if (diffDays === 1) return t("dates.yesterday");
   if (diffDays > 1 && diffDays <= 7) return t("dates.daysAgo", { count: diffDays });
-  return formatDate(dateStr);
+  return formatDate(dateStr, locale);
 }
 
 /** Rótulo do dia para cabeçalhos de lista: "Hoje", "Ontem", "segunda, 24 de nov." */

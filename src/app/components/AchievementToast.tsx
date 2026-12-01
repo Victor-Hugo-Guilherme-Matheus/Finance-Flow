@@ -43,8 +43,12 @@ export default function AchievementToast({ achievement, onClose }: AchievementTo
             </span>
             <div className="flex-1 min-w-0">
               <p className="ff-text-muted text-xs">{t("goals.achievementTitle")}</p>
-              <p className="ff-text text-sm font-semibold truncate">{achievement.title}</p>
-              <p className="ff-text-muted text-xs truncate">{achievement.description}</p>
+              <p className="ff-text text-sm font-semibold truncate">
+                {t(`achievements.${achievement.id}.title`)}
+              </p>
+              <p className="ff-text-muted text-xs truncate">
+                {t(`achievements.${achievement.id}.description`, achievement.params)}
+              </p>
             </div>
           </div>
         </motion.div>

@@ -4,7 +4,7 @@ import { Target, Calendar, Plus, Check, XCircle, Pencil, Trash2, X, MoreHorizont
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useFinance } from "../../context/FinanceContext";
 import type { Goal } from "../../types";
-import { formatCurrency, formatDate, daysUntil, formatPercent } from "../../utils/format";
+import { formatCurrency, formatDate, daysUntil, formatPercent, todayLocalISO, isoToLocalDate, intlLocale } from "../../utils/format";
 import { getAchievementIcon, getGoalIcon } from "../../utils/categoryIcons";
 import { EmptyState, LoadingSpinner } from "./shared/UiHelpers";
 import { ScreenHeader } from "./shared/ScreenHeader";
@@ -160,7 +160,7 @@ export default function FinancialGoalsScreen() {
     activeTab === "active" ? activeGoals : activeTab === "completed" ? completedGoals : closedGoals;
 
   const totalTarget = activeGoals.reduce((s, g) => s + g.targetAmount, 0);
-  const totalCurrent = activeGoals.reduce((s, g) => s + g.currentAmount, 0);
+  const totalCurrent = activeGoals.reduce((s, g) => s + Math.min(g.currentAmount, g.targetAmount), 0);
   const totalProgress = totalTarget ? (totalCurrent / totalTarget) * 100 : 0;
 
   const handleAddFunds = (goal: Goal, amount: number) => {
@@ -303,7 +303,9 @@ export default function FinancialGoalsScreen() {
                     </span>
                     <span className="flex items-center gap-1.5 whitespace-nowrap">
                       <Calendar className="w-3.5 h-3.5" />
-                      {t("goals.daysLeft", { count: days })}
+                      {days > 0 || goal.deadline >= todayLocalISO()
+                        ? t("goals.daysLeft", { count: days })
+                        : t("goals.deadlinePassed")}
                     </span>
                   </div>
 
@@ -311,7 +313,7 @@ export default function FinancialGoalsScreen() {
                     <p className="ff-text-faint text-xs mb-4 truncate">
                       {t(`goals.historyActions.${lastMove.action}`)}
                       {lastMove.amount !== undefined && ` · ${formatCurrency(lastMove.amount)}`} ·{" "}
-                      {formatDate(lastMove.date.slice(0, 10))}
+                      {formatDate(isoToLocalDate(lastMove.date), intlLocale(locale))}
                     </p>
                   )}
 
@@ -412,8 +414,10 @@ export default function FinancialGoalsScreen() {
                 {lastAchievement ? (
                   <>
                     <p className="ff-text-muted text-xs mb-0.5">{t("goals.achievementTitle")}</p>
-                    <p className="ff-text font-semibold">{lastAchievement.title}</p>
-                    <p className="ff-text-muted text-sm mt-0.5">{lastAchievement.description}</p>
+                    <p className="ff-text font-semibold">{t(`achievements.${lastAchievement.id}.title`)}</p>
+                    <p className="ff-text-muted text-sm mt-0.5">
+                      {t(`achievements.${lastAchievement.id}.description`, lastAchievement.params)}
+                    </p>
                   </>
                 ) : (
                   <>

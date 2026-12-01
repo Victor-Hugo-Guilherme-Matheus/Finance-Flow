@@ -134,7 +134,7 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
   const activeGoals = goals.filter((g) => g.status === "active");
   const avgProgress =
     activeGoals.length > 0
-      ? activeGoals.reduce((s, g) => s + (g.currentAmount / g.targetAmount) * 100, 0) /
+      ? activeGoals.reduce((s, g) => s + Math.min(100, (g.currentAmount / g.targetAmount) * 100), 0) /
         activeGoals.length
       : 0;
 

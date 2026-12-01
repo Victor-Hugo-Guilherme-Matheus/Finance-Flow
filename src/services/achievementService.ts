@@ -6,6 +6,8 @@ export interface Achievement {
   title: string;
   description: string;
   icon: string;
+  /** Valores para o texto traduzido (ex.: dias de antecedência) */
+  params?: Record<string, number>;
 }
 
 export function checkAchievements(
@@ -76,6 +78,7 @@ export function checkAchievements(
         title: "Antecipado",
         description: `Você concluiu uma meta ${days} dias antes do prazo!`,
         icon: "🔥",
+        params: { days },
       });
     }
   }

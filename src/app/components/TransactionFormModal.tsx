@@ -76,9 +76,9 @@ export default function TransactionFormModal({
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!name.trim()) newErrors.name = "Nome é obrigatório";
-    if (!amount || parseFloat(amount) <= 0) newErrors.amount = "Valor deve ser maior que zero";
-    if (!category) newErrors.category = "Selecione uma categoria";
+    if (!name.trim()) newErrors.name = t("validation.nameRequired");
+    if (!amount || parseFloat(amount) <= 0) newErrors.amount = t("validation.amountInvalid");
+    if (!category) newErrors.category = t("validation.categoryRequired");
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -107,7 +107,7 @@ export default function TransactionFormModal({
       onClose();
     } catch (err) {
       console.error("Erro ao salvar transação:", err);
-      setErrors({ name: "Erro ao salvar. Tente novamente." });
+      setErrors({ name: t("common.saveError") });
     }
   };
 
@@ -161,6 +161,7 @@ export default function TransactionFormModal({
               <input
                 value={name}
                 onChange={(e) => { setName(e.target.value); setErrors((p) => ({ ...p, name: "" })); applyHistory(e.target.value); }}
+                maxLength={100}
                 list="ff-known-names"
                 autoComplete="off"
                 className={inputClass("name")}
@@ -203,15 +204,16 @@ export default function TransactionFormModal({
               />
             </FormField>
 
-            <FormField label={`${t("transactions.form.description")} (opcional)`}>
+            <FormField label={`${t("transactions.form.description")} (${t("common.optional")})`}>
               <input
                 value={description}
+                maxLength={300}
                 onChange={(e) => setDescription(e.target.value)}
                 className="ff-input px-4 py-3"
               />
             </FormField>
 
-            <FormField label={`${t("addExpense.paymentMethod")} (opcional)`}>
+            <FormField label={`${t("addExpense.paymentMethod")} (${t("common.optional")})`}>
               <CustomSelect
                 value={paymentMethod}
                 onChange={setPaymentMethod}
@@ -220,9 +222,10 @@ export default function TransactionFormModal({
               />
             </FormField>
 
-            <FormField label={`${t("transactions.form.notes")} (opcional)`}>
+            <FormField label={`${t("transactions.form.notes")} (${t("common.optional")})`}>
               <textarea
                 value={notes}
+                maxLength={1000}
                 onChange={(e) => setNotes(e.target.value)}
                 className="ff-input px-4 py-3 min-h-[80px] resize-none"
                 rows={3}
