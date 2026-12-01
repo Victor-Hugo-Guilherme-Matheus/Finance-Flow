@@ -16,6 +16,25 @@ export function todayLocalISO(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/** Moeda curta para espaços pequenos: "R$ 950,00", "R$ 12,3 mil", "R$ 1,2 mi" */
+export function formatCurrencyCompact(value: number, locale = "pt-BR"): string {
+  if (Math.abs(value) < 10_000) return formatCurrency(value, locale);
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "BRL",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+/** Número com 1 casa decimal no formato do idioma: "12,5" (pt) ou "12.5" (en) */
+export function formatPercent(value: number, locale: "pt" | "en" = "pt"): string {
+  return new Intl.NumberFormat(locale === "en" ? "en-US" : "pt-BR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
 export function formatCurrency(value: number, locale = "pt-BR"): string {
   return new Intl.NumberFormat(locale, {
     style: "currency",

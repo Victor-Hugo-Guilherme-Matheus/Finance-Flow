@@ -7,6 +7,7 @@ import type { Goal } from "../../types";
 import { GOAL_CATEGORIES, CATEGORY_COLORS, CATEGORY_ICONS } from "../../utils/constants";
 import { validateAmount, validateRequired } from "../../utils/validation";
 import { AlertMessage, FormField, CustomSelect } from "./shared/UiHelpers";
+import { MoneyInput } from "./shared/MoneyInput";
 
 interface GoalFormModalProps {
   goal?: Goal | null;
@@ -89,22 +90,18 @@ export default function GoalFormModal({ goal, onClose }: GoalFormModalProps) {
             </FormField>
 
             <FormField label={t("goals.form.target")}>
-              <input
-                type="number"
+              <MoneyInput
                 value={targetAmount}
-                onChange={(e) => setTargetAmount(e.target.value)}
+                onChange={setTargetAmount}
                 className="ff-input px-4 py-3"
-                min="0"
               />
             </FormField>
 
             <FormField label={t("goals.form.current")}>
-              <input
-                type="number"
+              <MoneyInput
                 value={currentAmount}
-                onChange={(e) => setCurrentAmount(e.target.value)}
+                onChange={setCurrentAmount}
                 className="ff-input px-4 py-3"
-                min="0"
               />
             </FormField>
 

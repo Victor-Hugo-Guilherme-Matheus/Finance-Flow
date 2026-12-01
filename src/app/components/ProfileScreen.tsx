@@ -22,7 +22,7 @@ import { useTheme } from "../../theme/ThemeContext";
 import { useAuth } from "../../context/AuthContext";
 import { useFinance } from "../../context/FinanceContext";
 import type { Locale } from "../../i18n/translations";
-import { formatCurrency } from "../../utils/format";
+import { formatCurrencyCompact } from "../../utils/format";
 import ProfileSubScreens, { type ProfileSubView } from "./ProfileSubScreens";
 import CurrencyConverter from "./CurrencyConverter";
 
@@ -32,7 +32,7 @@ interface ProfileScreenProps {
 
 const menuItems = [
   { id: "personal", icon: User, labelKey: "profile.personalInfo", color: "#079697" },
-  { id: "notifications", icon: Bell, labelKey: "profile.notifications", color: "#5b6bf5", badge: "3" },
+  { id: "notifications", icon: Bell, labelKey: "profile.notifications", color: "#5b6bf5" },
   { id: "security", icon: Lock, labelKey: "profile.security", color: "#ff6b9d" },
   { id: "payment", icon: CreditCard, labelKey: "profile.paymentMethods", color: "#ffd93d" },
   { id: "converter", icon: ArrowLeftRight, labelKey: "profile.currencyConverter", color: "#00d4aa" },
@@ -221,46 +221,27 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
                 </motion.button>
               )}
             </div>
-            <div className="flex-1">
-              <h3 className="ff-heading text-xl">{user?.fullName ?? ""}</h3>
-              <p className="ff-text-muted text-sm">{user?.email ?? ""}</p>
-              <div
-                className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full"
-                style={{
-                  backgroundColor: "color-mix(in srgb, var(--ff-success) 20%, transparent)",
-                }}
-              >
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: "var(--ff-success)" }}
-                />
-                <span className="text-xs" style={{ color: "var(--ff-success)" }}>
-                  {t("profile.premiumMember")}
-                </span>
-              </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="ff-heading text-xl truncate">{user?.fullName ?? ""}</h3>
+              <p className="ff-text-muted text-sm truncate" title={user?.email ?? ""}>
+                {user?.email ?? ""}
+              </p>
             </div>
           </div>
         </div>
 
+        {/* Os três números com o mesmo tamanho; valores grandes viram "R$ 12,3 mil" */}
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <div className="ff-card-lg p-4 text-center">
-            <p className="ff-heading font-bold" style={{ fontSize: "clamp(0.75rem, 3vw, 1.25rem)" }}>
-              {activeGoals.length}
-            </p>
-            <p className="ff-text-muted text-xs mt-1">{t("profile.statGoals")}</p>
-          </div>
-          <div className="ff-card-lg p-4 text-center">
-           <p className="ff-heading font-bold text-center" style={{ fontSize: "clamp(0.45rem, 2vw, 1rem)", whiteSpace: "nowrap" }}>
-            {formatCurrency(dashboardStats.accumulatedSavings)}
-          </p>
-            <p className="ff-text-muted text-xs mt-1">{t("profile.statSaved")}</p>
-          </div>
-          <div className="ff-card-lg p-4 text-center">
-            <p className="ff-heading font-bold" style={{ fontSize: "clamp(0.75rem, 3vw, 1.25rem)" }}>
-              {avgProgress.toFixed(0)}%
-            </p>
-            <p className="ff-text-muted text-xs mt-1">{t("profile.statProgress")}</p>
-          </div>
+          {[
+            { value: String(activeGoals.length), label: t("profile.statGoals") },
+            { value: formatCurrencyCompact(dashboardStats.accumulatedSavings), label: t("profile.statSaved") },
+            { value: `${avgProgress.toFixed(0)}%`, label: t("profile.statProgress") },
+          ].map((stat) => (
+            <div key={stat.label} className="ff-card-lg px-2 py-4 text-center min-w-0">
+              <p className="ff-heading ff-num font-bold text-base whitespace-nowrap truncate">{stat.value}</p>
+              <p className="ff-text-muted text-xs mt-1">{stat.label}</p>
+            </div>
+          ))}
         </div>
 
         <div className="space-y-3 mb-6">
@@ -289,14 +270,6 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
                   <Icon className="w-5 h-5" style={{ color: item.color }} />
                 </div>
                 <span className="flex-1 text-left ff-text">{t(item.labelKey)}</span>
-                {"badge" in item && item.badge && (
-                  <span
-                    className="text-white text-xs px-2 py-1 rounded-full"
-                    style={{ backgroundColor: "var(--ff-expense)" }}
-                  >
-                    {item.badge}
-                  </span>
-                )}
                 <ChevronRight className="w-5 h-5 ff-text-faint" />
               </motion.button>
             );

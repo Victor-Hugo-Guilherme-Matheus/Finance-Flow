@@ -4,9 +4,10 @@ import { Target, TrendingUp, Calendar, Plus, Check, XCircle, Edit, Trash2, X } f
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useFinance } from "../../context/FinanceContext";
 import type { Goal } from "../../types";
-import { formatCurrency, formatDate, daysUntil } from "../../utils/format";
+import { formatCurrency, formatDate, daysUntil, formatPercent } from "../../utils/format";
 import { EmptyState, LoadingSpinner } from "./shared/UiHelpers";
 import { ScreenHeader } from "./shared/ScreenHeader";
+import { MoneyInput } from "./shared/MoneyInput";
 import GoalFormModal from "./GoalFormModal";
 import AchievementToast from "./AchievementToast";
 import { checkAchievements, type Achievement } from "../../services/achievementService";
@@ -83,14 +84,10 @@ function AddFundsModal({ goal, onClose, onConfirm }: AddFundsModalProps) {
 
         <div>
           <label className="ff-text-muted text-sm mb-2 block">{t("goals.addFundsPrompt")}</label>
-          <input
-            type="number"
+          <MoneyInput
             value={amount}
-            onChange={(e) => { setAmount(e.target.value); setError(""); }}
-            className="ff-input px-4 py-3 text-xl font-semibold w-full"
-            placeholder="0.00"
-            min="0"
-            step="0.01"
+            onChange={(v) => { setAmount(v); setError(""); }}
+            className="ff-input px-4 py-3 text-xl font-semibold"
             autoFocus
           />
           {error && <p className="text-red-400 text-xs mt-1">{error}</p>}
@@ -121,7 +118,7 @@ function AddFundsModal({ goal, onClose, onConfirm }: AddFundsModalProps) {
 }
 
 export default function FinancialGoalsScreen() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { goals, isLoading, updateGoal, deleteGoal } = useFinance();
   const [showForm, setShowForm] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
@@ -243,7 +240,7 @@ export default function FinancialGoalsScreen() {
             />
           </div>
           <p className="text-sm" style={{ color: "var(--ff-cyan)" }}>
-            {totalProgress.toFixed(1)}% {t("goals.complete")}
+            {formatPercent(totalProgress, locale)}% {t("goals.complete")}
           </p>
         </div>
 
@@ -295,7 +292,7 @@ export default function FinancialGoalsScreen() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="ff-heading font-semibold">{progress.toFixed(1)}%</p>
+                      <p className="ff-heading font-semibold">{formatPercent(progress, locale)}%</p>
                       <p className="ff-text-muted text-xs">{t("goals.complete")}</p>
                     </div>
                   </div>

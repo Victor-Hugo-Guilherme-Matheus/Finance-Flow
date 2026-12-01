@@ -14,7 +14,7 @@ import {
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useAuth } from "../../context/AuthContext";
 import { useFinance } from "../../context/FinanceContext";
-import { formatCurrency, formatRelativeDate } from "../../utils/format";
+import { formatCurrency, formatPercent, formatRelativeDate } from "../../utils/format";
 import { LoadingSpinner, EmptyState } from "./shared/UiHelpers";
 import { ScreenHeader } from "./shared/ScreenHeader";
 import { TransactionRow } from "./shared/TransactionRow";
@@ -52,7 +52,7 @@ const axisProps = {
 };
 
 function ChangeBadge({ value, goodWhenUp }: { value: number; goodWhenUp: boolean }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const good = value === 0 || (value > 0) === goodWhenUp;
   return (
     <p
@@ -60,7 +60,7 @@ function ChangeBadge({ value, goodWhenUp }: { value: number; goodWhenUp: boolean
       style={{ color: good ? "var(--ff-success)" : "var(--ff-expense)" }}
     >
       {value > 0 ? "+" : value < 0 ? "−" : ""}
-      {Math.abs(value).toFixed(1)}% <span className="ff-text-faint">{t("home.fromLastMonth")}</span>
+      {formatPercent(Math.abs(value), locale)}% <span className="ff-text-faint">{t("home.fromLastMonth")}</span>
     </p>
   );
 }
@@ -260,9 +260,9 @@ export default function HomeDashboard() {
 
         {/* Receitas x despesas */}
         <section className="ff-card-lg p-4 pb-2 mb-6">
-          <div className="flex items-center justify-between mb-3">
+          <div className="mb-3">
             <h2 className="ff-heading text-base">{t("home.incomeVsExpenses")}</h2>
-            <div className="flex items-center gap-3 text-xs ff-text-muted">
+            <div className="flex items-center gap-3 text-xs ff-text-muted mt-1">
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full" style={{ background: "#079697" }} />
                 {t("home.income")}
