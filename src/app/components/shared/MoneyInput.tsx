@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import { forwardRef, type InputHTMLAttributes } from "react";
 
 interface MoneyInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "onChange" | "value"> {
@@ -10,7 +10,10 @@ interface MoneyInputProps
  * Campo de valor em reais: "R$" fixo à esquerda, placeholder "0,00"
  * e teclado numérico com vírgula no celular.
  */
-export function MoneyInput({ value, onChange, className = "", style, placeholder = "0,00", ...rest }: MoneyInputProps) {
+export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function MoneyInput(
+  { value, onChange, className = "", style, placeholder = "0,00", ...rest },
+  ref
+) {
   return (
     <div className="relative">
       <span
@@ -21,6 +24,7 @@ export function MoneyInput({ value, onChange, className = "", style, placeholder
       </span>
       <input
         {...rest}
+        ref={ref}
         type="number"
         inputMode="decimal"
         min="0"
@@ -33,4 +37,4 @@ export function MoneyInput({ value, onChange, className = "", style, placeholder
       />
     </div>
   );
-}
+});

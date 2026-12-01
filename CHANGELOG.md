@@ -5,6 +5,18 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/): `M
 
 A versão exibida no app (Perfil, rodapé) vem do campo `version` do `package.json`.
 
+## [1.3.0] - 2026-12-01
+
+### Adicionado
+- Lançamento rápido no botão "+": valor e categoria em botões com ícone, e pronto. Nome, data
+  (hoje) e forma de pagamento (a última usada) já vêm preenchidos; "Mais detalhes" abre o
+  formulário completo com o que foi digitado.
+- Atalhos "Usados com frequência": um toque preenche nome, categoria, tipo e valor a partir do histórico.
+- Autocompletar pelo histórico no nome da transação, completando categoria e forma de pagamento.
+- Lista de compras: valor de cada item (nome opcional) com o total na hora. A lista fica salva no
+  aparelho, inclusive sem internet, e vira uma única despesa ao finalizar, com os itens nas observações.
+- Aviso "Compra em andamento" para voltar à lista com um toque.
+
 ## [1.2.1] - 2026-12-01
 
 ### Corrigido
