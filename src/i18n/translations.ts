@@ -149,7 +149,7 @@ const pt = {
     maxAmount: "Valor máximo",
     clearFilters: "Limpar filtros",
     empty: "Nenhuma transação encontrada",
-    emptyHint: "Adicione sua primeira transação usando o botão +",
+    emptyHint: "Toque no botão + para adicionar sua primeira transação",
     confirmDelete: "Deseja excluir esta transação?",
     history: "Histórico",
     historyActions: {
@@ -479,7 +479,7 @@ const en: Widen<typeof pt> = {
     maxAmount: "Max amount",
     clearFilters: "Clear filters",
     empty: "No transactions found",
-    emptyHint: "Add your first transaction using the + button",
+    emptyHint: "Tap the + button to add your first transaction",
     confirmDelete: "Delete this transaction?",
     history: "History",
     historyActions: {

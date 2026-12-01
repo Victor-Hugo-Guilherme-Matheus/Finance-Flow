@@ -263,7 +263,7 @@ export default function FinancialGoalsScreen() {
         </div>
 
         {displayedGoals.length === 0 ? (
-          <EmptyState title={t(`goals.empty.${activeTab}`)} description={t("goals.emptyHint")} />
+          <EmptyState title={t(`goals.empty.${activeTab}`)} description={t("goals.emptyHint")} icon={Target} />
         ) : (
           <div className="space-y-4">
             {displayedGoals.map((goal, index) => {

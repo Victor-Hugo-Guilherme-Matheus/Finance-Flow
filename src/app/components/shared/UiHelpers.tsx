@@ -1,18 +1,28 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
-import { AlertCircle, CheckCircle, Inbox, ChevronDown } from "lucide-react";
+import { AlertCircle, CheckCircle, Inbox, ChevronDown, type LucideIcon } from "lucide-react";
 
 interface EmptyStateProps {
   title: string;
   description?: string;
-  icon?: "inbox" | "alert";
+  /** Ícone do lucide-react que representa o conteúdo vazio */
+  icon?: LucideIcon;
+  /** Sem cartão próprio, para usar dentro de uma seção que já é um cartão */
+  bare?: boolean;
 }
-export function EmptyState({ title, description, icon = "inbox" }: EmptyStateProps) {
-  const Icon = icon === "alert" ? AlertCircle : Inbox;
+export function EmptyState({ title, description, icon: Icon = Inbox, bare = false }: EmptyStateProps) {
   return (
-    <div className="ff-card-lg p-8 text-center" role="status">
-      <Icon className="w-12 h-12 mx-auto mb-4 ff-text-faint" aria-hidden="true" />
-      <p className="ff-heading font-semibold mb-2">{title}</p>
-      {description && <p className="ff-text-muted text-sm">{description}</p>}
+    <div className={`${bare ? "py-6 px-4" : "ff-card-lg p-8"} flex flex-col items-center text-center`} role="status">
+      <div
+        className="w-14 h-14 rounded-full flex items-center justify-center mb-4 ff-icon-chip"
+        style={{ boxShadow: "0 0 0 6px color-mix(in srgb, var(--ff-cyan) 8%, transparent)" }}
+        aria-hidden="true"
+      >
+        <Icon className="w-6 h-6" strokeWidth={1.75} />
+      </div>
+      <p className="ff-heading font-semibold text-sm">{title}</p>
+      {description && (
+        <p className="ff-text-muted text-xs mt-1.5 max-w-[16rem] text-balance">{description}</p>
+      )}
     </div>
   );
 }

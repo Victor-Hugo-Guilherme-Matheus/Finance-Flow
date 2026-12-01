@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, SlidersHorizontal, Plus } from "lucide-react";
+import { Search, SlidersHorizontal, Plus, ReceiptText } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useFinance } from "../../context/FinanceContext";
 import type { Transaction, TransactionType } from "../../types";
@@ -270,7 +270,7 @@ export default function TransactionsScreen() {
 
         {/* Listagem */}
         {filtered.length === 0 ? (
-          <EmptyState title={t("transactions.empty")} description={t("transactions.emptyHint")} />
+          <EmptyState title={t("transactions.empty")} description={t("transactions.emptyHint")} icon={ReceiptText} />
         ) : (
           <div className="space-y-2">
             {grouped.map(({ date, txs, net }) => (
