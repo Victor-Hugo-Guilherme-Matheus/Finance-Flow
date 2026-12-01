@@ -295,7 +295,7 @@ export default function ProfileScreen({ onLogout }: ProfileScreenProps) {
         </motion.button>
 
         <div className="mt-6 text-center">
-          <p className="ff-text-faint text-xs">FinanceFlow v1.0.0</p>
+          <p className="ff-text-faint text-xs">FinanceFlow v{__APP_VERSION__}</p>
           <p className="ff-text-faint text-xs mt-1">{t("profile.rights")}</p>
         </div>
       </div>
