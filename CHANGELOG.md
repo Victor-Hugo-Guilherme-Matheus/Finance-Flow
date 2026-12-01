@@ -5,6 +5,13 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/): `M
 
 A versão exibida no app (Perfil, rodapé) vem do campo `version` do `package.json`.
 
+## [1.1.1] - 2026-12-01
+
+### Corrigido
+- Login com Google no celular e no app instalado: agora entra por redirecionamento, em vez de
+  pop-up, que fechava sem devolver a conta e deixava a pessoa na tela de login.
+- Erros no login com Google passam a aparecer na tela, em vez de a tela simplesmente voltar.
+
 ## [1.1.0] - 2026-12-01
 
 ### Adicionado

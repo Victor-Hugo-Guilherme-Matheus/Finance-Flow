@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Mail, Lock, Eye, EyeOff, User, ArrowLeft } from "lucide-react";
 import { useLanguage } from "../../i18n/LanguageContext";
@@ -19,7 +19,8 @@ interface AuthScreenProps {
 
 export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const { t } = useLanguage();
-  const { login, register, requestPasswordReset, loginWithProvider } = useAuth();
+  const { login, register, requestPasswordReset, loginWithProvider, socialError, clearSocialError } =
+    useAuth();
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const [view, setView] = useState<AuthView>("login");
   const [showPassword, setShowPassword] = useState(false);
@@ -31,6 +32,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Falha no login com Google/Apple por redirecionamento: aparece quando a página volta
+  useEffect(() => {
+    if (socialError) {
+      setError(t(socialError));
+      clearSocialError();
+    }
+  }, [socialError, clearSocialError, t]);
 
   const clearMessages = () => {
     setError("");
