@@ -8,7 +8,6 @@ import TransactionFormModal from "./components/TransactionFormModal";
 import FinancialGoalsScreen from "./components/FinancialGoalsScreen";
 import ProfileScreen from "./components/ProfileScreen";
 import BottomNavigation from "./components/BottomNavigation";
-import { Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 function AppContent() {
@@ -17,12 +16,18 @@ function AppContent() {
   const [activeScreen, setActiveScreen] = useState("home");
   const [showAddTransaction, setShowAddTransaction] = useState(false);
 
+  // A abertura fica só o tempo do símbolo se desenhar (~0,9 s) ou até a sessão carregar
+  const [splashDone, setSplashDone] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setCurrentView(user ? "app" : "auth");
-    }, 3000);
+    const timer = setTimeout(() => setSplashDone(true), 900);
     return () => clearTimeout(timer);
-  }, [user]);
+  }, []);
+
+  useEffect(() => {
+    if (currentView === "splash" && splashDone && !isLoading) {
+      setCurrentView(user ? "app" : "auth");
+    }
+  }, [currentView, splashDone, isLoading, user]);
 
   useEffect(() => {
     if (!isLoading && user && currentView === "auth") {
@@ -44,7 +49,7 @@ function AppContent() {
   const renderScreen = () => {
     switch (activeScreen) {
       case "home":
-        return <HomeDashboard />;
+        return <HomeDashboard onSeeAllTransactions={() => setActiveScreen("transactions")} />;
       case "transactions":
         return <TransactionsScreen />;
       case "goals":
@@ -52,7 +57,7 @@ function AppContent() {
       case "profile":
         return <ProfileScreen onLogout={handleLogout} />;
       default:
-        return <HomeDashboard />;
+        return <HomeDashboard onSeeAllTransactions={() => setActiveScreen("transactions")} />;
     }
   };
 
@@ -66,7 +71,8 @@ function AppContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="ff-app-shell">
+    {/* No computador a barra lateral ocupa 15rem à esquerda */}
+    <div className="ff-app-shell lg:pl-60">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={activeScreen}
@@ -79,26 +85,11 @@ function AppContent() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Atalho para nova transação só na tela inicial: Transações e Metas já têm o "+" no cabeçalho */}
-      <AnimatePresence>
-        {activeScreen === "home" && (
-          <div className="fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-md pointer-events-none z-50">
-            <motion.button
-              onClick={() => setShowAddTransaction(true)}
-              className="ff-fab pointer-events-auto ml-auto mr-5 w-14 h-14 rounded-full flex items-center justify-center"
-              initial={{ scale: 0.6, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.6, opacity: 0 }}
-              whileTap={{ scale: 0.9 }}
-              aria-label="Adicionar transação"
-            >
-              <Plus className="w-7 h-7" />
-            </motion.button>
-          </div>
-        )}
-      </AnimatePresence>
-
-      <BottomNavigation activeScreen={activeScreen} onNavigate={setActiveScreen} />
+      <BottomNavigation
+        activeScreen={activeScreen}
+        onNavigate={setActiveScreen}
+        onAdd={() => setShowAddTransaction(true)}
+      />
 
       <AnimatePresence>
         {showAddTransaction && (

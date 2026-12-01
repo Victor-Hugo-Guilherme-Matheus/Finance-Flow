@@ -195,7 +195,7 @@ export default function CurrencyConverter() {
         />
       </div>
 
-      {error && <p className="text-red-400 text-sm text-center">{error}</p>}
+      {error && <p className="text-sm text-center" style={{ color: "var(--ff-expense)" }}>{error}</p>}
 
       {result && (
         <motion.div

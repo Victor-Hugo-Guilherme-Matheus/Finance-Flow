@@ -10,6 +10,22 @@ import {
   validateRequired,
 } from "../../utils/validation";
 import { AlertMessage, FormField } from "./shared/UiHelpers";
+import { Logo } from "./shared/Logo";
+
+/** Provedores exibidos. A Apple entra aqui quando o login com Apple estiver configurado no Firebase. */
+const ENABLED_PROVIDERS: SocialProvider[] = ["google"];
+
+/** "G" do Google nas cores oficiais (exigência da marca Google para botões de login) */
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
 
 type AuthView = "login" | "signup" | "forgot" | "reset";
 
@@ -133,14 +149,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
   };
 
   return (
-    <div className="ff-page flex items-center justify-center px-6 relative overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(to bottom right, color-mix(in srgb, var(--ff-cyan) 10%, transparent), transparent, color-mix(in srgb, var(--ff-blue) 10%, transparent))",
-        }}
-      />
+    <div className="ff-page flex items-center justify-center px-6 py-10" style={{ paddingBottom: "2.5rem" }}>
 
       <motion.div
         className="relative z-10 w-full"
@@ -162,8 +171,9 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         )}
 
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold ff-heading mb-2">{titles[view]}</h1>
-          <p className="ff-text-muted">{subtitles[view]}</p>
+          <Logo size={44} className="mb-6" />
+          <h1 className="text-[1.75rem] leading-tight ff-heading mb-1.5">{titles[view]}</h1>
+          <p className="ff-text-muted text-[0.9375rem]">{subtitles[view]}</p>
         </div>
 
         <div className="space-y-4">
@@ -171,14 +181,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <FormField label={t("auth.fullName")}>
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2">
-                  <User className="w-5 h-5" style={{ color: "var(--ff-cyan)" }} />
+                  <User className="w-[1.15rem] h-[1.15rem] ff-text-faint" />
                 </div>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder={t("auth.fullNamePlaceholder")}
-                  className="ff-input px-12 py-4"
+                  className="ff-input px-11 py-3"
                   autoComplete="name"
                 />
               </div>
@@ -189,14 +199,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <FormField label={t("login.email")}>
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2">
-                  <Mail className="w-5 h-5" style={{ color: "var(--ff-cyan)" }} />
+                  <Mail className="w-[1.15rem] h-[1.15rem] ff-text-faint" />
                 </div>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t("login.email")}
-                  className="ff-input px-12 py-4"
+                  className="ff-input px-11 py-3"
                   autoComplete="email"
                 />
               </div>
@@ -207,14 +217,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <FormField label={t("login.password")}>
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2">
-                  <Lock className="w-5 h-5" style={{ color: "var(--ff-cyan)" }} />
+                  <Lock className="w-[1.15rem] h-[1.15rem] ff-text-faint" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("login.password")}
-                  className="ff-input px-12 py-4"
+                  className="ff-input px-11 py-3"
                   autoComplete={view === "signup" ? "new-password" : "current-password"}
                 />
                 <button
@@ -233,14 +243,14 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <FormField label={t("auth.confirmPassword")}>
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2">
-                  <Lock className="w-5 h-5" style={{ color: "var(--ff-cyan)" }} />
+                  <Lock className="w-[1.15rem] h-[1.15rem] ff-text-faint" />
                 </div>
                 <input
                   type={showPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder={t("auth.confirmPassword")}
-                  className="ff-input px-12 py-4"
+                  className="ff-input px-11 py-3"
                   autoComplete="new-password"
                 />
               </div>
@@ -284,7 +294,7 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               else handleForgotPassword();
             }}
             disabled={loading}
-            className="w-full ff-btn-primary px-6 py-4 disabled:opacity-60"
+            className="w-full ff-btn-primary px-6 py-3.5 disabled:opacity-60"
             whileTap={{ scale: 0.98 }}
           >
             {loading
@@ -339,17 +349,17 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
         {view === "login" && (
           <>
-            <div className="mt-12 flex items-center gap-4">
+            <div className="mt-8 flex items-center gap-4">
               <div className="flex-1 h-px" style={{ backgroundColor: "var(--ff-border)" }} />
               <span className="ff-text-faint text-sm">{t("login.orContinue")}</span>
               <div className="flex-1 h-px" style={{ backgroundColor: "var(--ff-border)" }} />
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-4">
-              {(["google", "apple"] as SocialProvider[]).map((provider) => (
+            <div className="mt-6 grid gap-3">
+              {ENABLED_PROVIDERS.map((provider) => (
                 <button
                   key={provider}
                   type="button"
-                  className="ff-card-interactive py-3 ff-text flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="ff-btn-secondary w-full py-3 flex items-center justify-center gap-2.5 disabled:opacity-60"
                   disabled={socialLoading !== null}
                   aria-busy={socialLoading === provider}
                   onClick={() => handleSocialLogin(provider)}
@@ -361,7 +371,8 @@ export default function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                       aria-hidden="true"
                     />
                   )}
-                  {provider === "google" ? "Google" : "Apple"}
+                  {socialLoading !== provider && provider === "google" && <GoogleMark />}
+                  {provider === "google" ? t("auth.continueWithGoogle") : "Apple"}
                 </button>
               ))}
             </div>

@@ -510,7 +510,7 @@ function PaymentMethodsScreen({ onBack }: { onBack: () => void }) {
               <option value="debit">{t("profile.cardType.debit")}</option>
             </select>
           </FormField>
-          {formError && <p className="text-red-400 text-xs">{formError}</p>}
+          {formError && <p className="text-xs" style={{ color: "var(--ff-expense)" }}>{formError}</p>}
           <div className="grid grid-cols-2 gap-3">
             <button type="button" onClick={resetForm} className="py-3 ff-card-interactive rounded-xl">
               {t("common.cancel")}

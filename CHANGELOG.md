@@ -5,6 +5,36 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/): `M
 
 A versão exibida no app (Perfil, rodapé) vem do campo `version` do `package.json`.
 
+## [1.2.0] - 2026-12-01
+
+Redesign visual e nova identidade. Nenhuma regra de negócio, dado ou integração mudou.
+
+### Adicionado
+- Nova logo: duas letras "f" ligadas por um único traço. Aplicada no ícone do app, no favicon,
+  na abertura, no login, na barra lateral e no rodapé do Perfil.
+- Layout para computador (a partir de 1024px): barra lateral de navegação e telas em duas colunas.
+- Total de receitas e despesas da lista filtrada em Transações.
+- Orientação de primeiro uso no Início para contas sem lançamentos.
+
+### Alterado
+- Tipografia: Inter para textos e valores, Manrope para títulos e marca (no lugar da Onest).
+- Paleta mantida, com contraste corrigido: botões e textos em teal passam de 4,5:1.
+  Receita, despesa e alerta ganharam cores próprias, e as categorias, uma escala que não se confunde com elas.
+- Fim dos degradês em botões, avatar e barras; superfícies sólidas com borda.
+- Início: saldo em destaque sobre o fundo, receitas e despesas do mês logo abaixo e um único
+  cartão de gráficos com abas (Resultado, Fluxo e Categorias).
+- Botão "+" de nova transação no centro da barra de navegação.
+- Metas: ícones em traço no lugar de emojis, uma ação principal e as demais no menu "⋯".
+- Conquistas com ícones em traço.
+- Perfil organizado em seções (Preferências, Conta, Ferramentas, Notificações e ajuda).
+- Formulários abrem como folha no celular e como janela centralizada no computador.
+- Abertura mais curta: o símbolo se desenha e o app segue assim que a sessão carrega.
+- Botão de login com Apple oculto até o provedor ser configurado.
+
+### Removido
+- Curva de saldo fictícia exibida no cartão de saldo quando não havia histórico.
+- Componentes de interface sem uso (`components/ui`) e a tela `LoginScreen` antiga.
+
 ## [1.1.1] - 2026-12-01
 
 ### Corrigido

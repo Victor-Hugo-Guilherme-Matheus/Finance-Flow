@@ -9,7 +9,7 @@
 Aplicativo web de finanças pessoais com interface *mobile-first*, desenvolvido com React, TypeScript e Firebase.
 Pode ser instalado na tela inicial do celular e funciona sem internet.
 
-![Versão](https://img.shields.io/badge/versão-1.1.1-079697)
+![Versão](https://img.shields.io/badge/versão-1.2.0-079697)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -228,7 +228,7 @@ src/
 
 ## Versões
 
-A versão atual é a **1.1.1**. O histórico completo está no [CHANGELOG](CHANGELOG.md).
+A versão atual é a **1.2.0**. O histórico completo está no [CHANGELOG](CHANGELOG.md).
 
 Para lançar uma versão nova, atualize o campo `version` do `package.json` (o app exibe esse número no rodapé do Perfil) e registre as mudanças no `CHANGELOG.md`.
 
