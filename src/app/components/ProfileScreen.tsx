@@ -90,7 +90,7 @@ function LanguageToggle() {
             type="button"
             onClick={() => setLocale(option.value)}
             aria-pressed={locale === option.value}
-            style={{ minHeight: "1.875rem", padding: "0.125rem 0.75rem", fontSize: "0.75rem" }}
+            style={{ flex: "none", minHeight: "1.875rem", padding: "0.125rem 0.75rem", fontSize: "0.75rem" }}
           >
             {option.label}
           </button>

@@ -9,7 +9,7 @@
 Aplicativo web de finanças pessoais com interface *mobile-first*, desenvolvido com React, TypeScript e Firebase.
 Pode ser instalado na tela inicial do celular e funciona sem internet.
 
-![Versão](https://img.shields.io/badge/versão-1.2.0-079697)
+![Versão](https://img.shields.io/badge/versão-1.2.1-079697)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
@@ -22,6 +22,7 @@ Pode ser instalado na tela inicial do celular e funciona sem internet.
 
 [Funcionalidades](#funcionalidades) ·
 [Telas](#telas) ·
+[Identidade visual](#identidade-visual) ·
 [Tecnologias](#tecnologias) ·
 [Como executar](#como-executar) ·
 [Firebase](#configuração-do-firebase) ·
@@ -36,8 +37,8 @@ Pode ser instalado na tela inicial do celular e funciona sem internet.
 
 | Recurso | Descrição |
 |---|---|
-| **Dashboard** | Receitas, despesas e saldo total em tempo real, com gráficos por categoria e comparação mensal |
-| **Transações** | Registro de receitas, despesas e transferências, com busca e filtros por tipo, categoria, período e valor |
+| **Dashboard** | Saldo total em destaque, receitas e despesas do mês e um cartão de gráficos com resultado mensal, fluxo e gastos por categoria |
+| **Transações** | Registro de receitas, despesas e transferências, com busca, filtros por tipo, categoria, período e valor, e total da lista filtrada |
 | **Metas financeiras** | Criação de metas, acompanhamento do progresso e registro de aportes |
 | **Conquistas** | Conquistas desbloqueadas conforme o avanço nas metas |
 | **Conversor de moedas** | Cotações atualizadas pela API Frankfurter |
@@ -47,6 +48,7 @@ Pode ser instalado na tela inicial do celular e funciona sem internet.
 | **Modo offline** | Mostra os dados já carregados e aceita lançamentos sem internet, sincronizando depois |
 | **Login** | E-mail e senha ou conta Google |
 | **Tema e idioma** | Tema claro e escuro; português e inglês |
+| **Celular e computador** | Barra inferior com botão de nova transação no celular; barra lateral e telas em duas colunas no computador |
 
 ---
 
@@ -66,10 +68,33 @@ Pode ser instalado na tela inicial do celular e funciona sem internet.
   <tr>
     <td align="center" width="260"><b>Perfil</b><br /><br /><img src="docs/screenshots/perfil.png" width="230" alt="Perfil do usuário" /></td>
     <td align="center" width="260"><b>Tema claro</b><br /><br /><img src="docs/screenshots/tema-claro.png" width="230" alt="Dashboard no tema claro" /></td>
+    <td align="center" width="260"></td>
   </tr>
 </table>
 
+<p align="center"><b>No computador</b></p>
+<p align="center"><img src="docs/screenshots/computador.png" width="760" alt="Dashboard no computador, com barra lateral e duas colunas" /></p>
+
 <p align="center"><sub>Telas com dados de demonstração.</sub></p>
+
+---
+
+## Identidade visual
+
+<img src="public/logo.svg" width="56" align="left" alt="" />
+
+O símbolo junta as duas letras **f** de *Finance* e *Flow* numa ligadura, atravessadas por um único traço: o fluxo que organiza as duas partes. Funciona sozinho como ícone do app, a partir de 16 px.
+
+<br clear="left" />
+
+| | |
+|---|---|
+| **Cores da marca** | `#020E0F` (fundo, 45%) · `#02140A` (faixas, 30%) · `#079697` (teal, ação principal, 15%) · `#5B6BF5` (azul, acento, 10%) |
+| **Significado** | Receita, despesa e alerta têm cores próprias, diferentes do teal da marca. Todo texto passa de 4,5:1 de contraste nos dois temas. |
+| **Tipografia** | [Manrope](https://fonts.google.com/specimen/Manrope) para títulos e marca; [Inter](https://rsms.me/inter/) para textos e valores, com números tabulares |
+| **Ícones** | [Lucide](https://lucide.dev), em traço, sem emojis na interface |
+
+Os tokens (cores, raios, botões, campos e cartões) ficam em [`src/styles/theme.css`](src/styles/theme.css), e o logo em [`public/logo.svg`](public/logo.svg) e [`Logo.tsx`](src/app/components/shared/Logo.tsx).
 
 ---
 
@@ -88,6 +113,7 @@ Pode ser instalado na tela inicial do celular e funciona sem internet.
 | [Motion](https://motion.dev) | Animações |
 | [Recharts](https://recharts.org) | Gráficos financeiros |
 | [Lucide React](https://lucide.dev) | Ícones |
+| [Fontsource](https://fontsource.org) | Fontes Inter e Manrope servidas pelo próprio app (funcionam offline) |
 
 ### API externa: Frankfurter
 
@@ -214,7 +240,8 @@ public/                    # Ícones do app e logo
 src/
 ├── app/
 │   ├── App.tsx            # Navegação entre telas
-│   └── components/        # Telas, modais e componentes de interface
+│   └── components/        # Telas e modais
+│       └── shared/        # Logo, cabeçalho, linha de transação, campo de valor e outros reaproveitáveis
 ├── context/               # Estado global (autenticação e finanças)
 ├── i18n/                  # Traduções PT/EN
 ├── services/              # Firebase (db.ts = caminhos do banco), câmbio e foto
@@ -228,7 +255,7 @@ src/
 
 ## Versões
 
-A versão atual é a **1.2.0**. O histórico completo está no [CHANGELOG](CHANGELOG.md).
+A versão atual é a **1.2.1**. O histórico completo está no [CHANGELOG](CHANGELOG.md).
 
 Para lançar uma versão nova, atualize o campo `version` do `package.json` (o app exibe esse número no rodapé do Perfil) e registre as mudanças no `CHANGELOG.md`.
 
@@ -244,6 +271,7 @@ Para lançar uma versão nova, atualize o campo `version` do `package.json` (o a
 - [x] Login com Google
 - [x] Publicado no Firebase Hosting
 - [x] App instalável (PWA) e modo offline
+- [x] Redesign visual e nova identidade
 - [ ] Login com Apple
 - [ ] Orçamento por categoria com alertas
 - [ ] Fatura de cartão, parcelamento e contas recorrentes

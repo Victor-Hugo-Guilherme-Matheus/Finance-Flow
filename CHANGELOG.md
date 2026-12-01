@@ -5,6 +5,14 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/): `M
 
 A versão exibida no app (Perfil, rodapé) vem do campo `version` do `package.json`.
 
+## [1.2.1] - 2026-12-01
+
+### Corrigido
+- Botão "EN" do seletor de idioma aparecia cortado no Perfil.
+
+### Alterado
+- README com as telas do novo visual, captura no computador e seção de identidade visual.
+
 ## [1.2.0] - 2026-12-01
 
 Redesign visual e nova identidade. Nenhuma regra de negócio, dado ou integração mudou.
